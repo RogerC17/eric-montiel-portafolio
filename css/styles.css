@@ -2,7 +2,7 @@
 :root{
   --ink:#111111; --paper:#F0EDE5; --violet:#A78BFA; --cement:#858585;
   --ink-2:#1a1a1a; --paper-2:#e6e2d8;
-  --h:"Barlow Condensed", "Arial Narrow", sans-serif;
+  --h:"Big Shoulders Stencil Display", "Arial Narrow", sans-serif;
   --b:"Inter", system-ui, sans-serif;
   --gut:24px; --pad:clamp(24px,4vw,64px);
   --ease:cubic-bezier(.2,.7,.1,1);
@@ -268,12 +268,12 @@ body.is-locked{overflow:hidden}
 
 /* titular extruido */
 .title{position:absolute;left:0;top:0;font-family:var(--h);font-weight:700;line-height:1;margin:0}
-.title span{position:absolute;white-space:nowrap;color:var(--paper);text-transform:uppercase;
-  -webkit-text-stroke:.07em var(--ink);paint-order:stroke fill;text-shadow:var(--extrude)}
-.title .l1{left:70px;top:196px;font-size:148px;letter-spacing:.005em}
-.title .l2{left:66px;top:334px;font-size:168px;letter-spacing:.02em}
-.tag{position:absolute;left:66px;top:548px;font:400 18px/28px var(--b);color:var(--ink);white-space:nowrap;margin:0}
-.author{position:absolute;left:66px;top:618px;font:600 14px/20px var(--b);letter-spacing:.14em;text-transform:uppercase;color:var(--ink);margin:0}
+.title span{position:absolute;white-space:nowrap;color:var(--paper);text-transform:uppercase;font-weight:900;
+  -webkit-text-stroke:.045em var(--ink);paint-order:stroke fill;text-shadow:var(--extrude)}
+.title .l1{left:66px;top:178px;font-size:170px;letter-spacing:.01em}
+.title .l2{left:62px;top:338px;font-size:190px;letter-spacing:.01em}
+.tag{position:absolute;left:66px;top:566px;font:400 18px/28px var(--b);color:var(--ink);white-space:nowrap;margin:0}
+.author{position:absolute;left:66px;top:636px;font:600 14px/20px var(--b);letter-spacing:.14em;text-transform:uppercase;color:var(--ink);margin:0}
 .js .hero.pre .title{opacity:0}
 .js .hero.pre .scene{visibility:hidden}
 
@@ -282,12 +282,12 @@ body.is-locked{overflow:hidden}
 .obj__img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none;
   filter:drop-shadow(0 calc(10px) 14px rgba(17,17,17,.28));transform:translate(var(--px,0px),var(--py,0px));transition:transform 600ms cubic-bezier(.2,.7,.1,1)}
 .o-ornamental{left:28px;top:700px;width:150px;transform:rotate(-8deg)}
-.o-maneki{left:640px;top:610px;width:124px}
-.o-timon{left:1270px;top:610px;width:170px;transform:rotate(9deg)}
-.o-sirena{left:648px;top:84px;width:184px}
-.o-aries{left:1222px;top:60px;width:180px;transform:rotate(6deg)}
-.o-manga{left:872px;top:64px;width:204px}
-.o-eric{left:800px;top:380px;width:596px}
+.o-maneki{left:664px;top:600px;width:118px}
+.o-timon{left:1282px;top:640px;width:156px}
+.o-sirena{left:648px;top:150px;width:160px}
+.o-aries{left:1296px;top:200px;width:136px}
+.o-manga{left:1136px;top:150px;width:150px}
+.o-eric{left:806px;top:236px;width:476px}
 .o-eric .obj__img{filter:drop-shadow(0 18px 28px rgba(17,17,17,.35))}
 /* the rotation lives on an inner wrapper so WAAPI translate on .obj does not erase it */
 .obj{rotate:var(--r,0deg)}
@@ -322,3 +322,10 @@ body.is-locked{overflow:hidden}
   .nav__links a{font-size:11px}
 }
 @media (prefers-reduced-motion:reduce){ .obj__img{transition:none} }
+
+/* 0.3 — cabecera: recortes fuera de la franja del menú; bajo el hero el menú gana una banda de papel */
+.nav.is-solid{mix-blend-mode:normal;color:var(--ink);background:rgba(240,237,229,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(17,17,17,.12)}
+.nav{transition:background-color 180ms,color 180ms}
+.title span{font-weight:900}
+.hero.portrait .title .l1{font-size:min(21vw,132px)}
+.hero.portrait .title .l2{font-size:min(23.5vw,150px)}

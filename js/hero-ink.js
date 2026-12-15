@@ -137,33 +137,34 @@
   var finalProg = prog(
     "#version 300 es\nlayout(location=0) in vec2 aCorner; void main(){ gl_Position = vec4(aCorner, 0.0, 1.0); }",
     "#version 300 es\nprecision highp float;\n" +
-    "uniform sampler2D uField; uniform sampler2D uText; uniform vec2 uRes; uniform float uDpr; uniform float uCell; uniform float uScale;\n" +
+    "uniform sampler2D uField; uniform sampler2D uText; uniform vec2 uRes; uniform float uDpr;\n" +
     "out vec4 o;\n" +
     "float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }\n" +
+    "float vn(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);\n" +
+    "  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y); }\n" +
     "void main(){\n" +
     "  vec2 uv = gl_FragCoord.xy / uRes;\n" +
+    "  vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uDpr;\n" +
     "  float f = texture(uField, uv).r;\n" +
-    "  float aa = max(fwidth(f) * 0.75, 0.001);\n" +
-    "  float a = smoothstep(0.5 - aa, 0.5 + aa, f);\n" +
-    "  if (a <= 0.0){ o = vec4(0.0); return; }\n" +
-    "  vec3 ink = vec3(0.0667);\n" +
-    "  vec3 violet = vec3(0.655, 0.545, 0.980);\n" +
-    "  vec3 paper = vec3(0.941, 0.929, 0.898);\n" +
-    "  float band = max(aa * 2.5, 0.03);\n" +
-    "  float rim = 1.0 - smoothstep(0.5 + aa, 0.5 + aa + band, f);\n" +
-    "  vec3 col = mix(ink, violet, rim * 0.9);\n" +
-    "  vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);\n" +
-    "  vec2 cell = floor(p / uCell);\n" +
-    "  float h = hash(cell);\n" +
-    "  if (h > 0.8){\n" +
-    "    vec2 sp = (cell + 0.2 + 0.6 * vec2(hash(cell + 17.13), hash(cell + 3.71))) * uCell;\n" +
-    "    float r = mix(0.55, 1.5, h) * uScale * uDpr + 0.35 * uDpr;\n" +
-    "    float st = 1.0 - smoothstep(r, r + 0.9 * uDpr, length(p - sp));\n" +
-    "    col = mix(col, violet, st * mix(0.45, 1.0, h));\n" +
-    "  }\n" +
+    // borde irregular: dos octavas de ruido desplazan el umbral
+    "  float n1 = vn(p / 42.0), n2 = vn(p / 10.0 + 17.3), n3 = vn(p / 2.7 + 5.1);\n" +
+    "  float fe = f + (n1 - 0.5) * 0.11 + (n2 - 0.5) * 0.05;\n" +
+    "  float aa = max(fwidth(fe) * 0.75, 0.002);\n" +
+    "  float a = smoothstep(0.5 - aa, 0.5 + aa, fe);\n" +
+    // sangrado: halo fibroso y tenue que se mete en el papel
+    "  float bleed = smoothstep(0.33, 0.5, fe) * (1.0 - a) * (0.06 + 0.20 * n3 * n2);\n" +
+    "  if (a + bleed <= 0.002){ o = vec4(0.0); return; }\n" +
+    // densidad variable de la tinta + brillo húmedo junto al borde
+    "  float dens = vn(p / 150.0 + 3.0) * 0.75 + n2 * 0.25;\n" +
+    "  vec3 col = mix(vec3(0.018, 0.017, 0.02), vec3(0.075, 0.07, 0.078), dens);\n" +
+    "  vec2 g = vec2(dFdx(fe), -dFdy(fe));\n" +
+    "  float gl2 = length(g);\n" +
+    "  float rimIn = smoothstep(0.5, 0.56, fe) * (1.0 - smoothstep(0.56, 0.8, fe));\n" +
+    "  float facing = gl2 > 1e-5 ? clamp(dot(g / gl2, normalize(vec2(0.6, 0.8))), 0.0, 1.0) : 0.0;\n" +
+    "  col += vec3(0.10) * rimIn * facing;\n" +
     "  float t = texture(uText, uv).a;\n" +
-    "  col = mix(col, paper, t);\n" +
-    "  o = vec4(col * a, a);\n" +
+    "  col = mix(col, vec3(0.941, 0.929, 0.898), t);\n" +
+    "  o = vec4(col * a + vec3(0.09, 0.085, 0.09) * bleed, a + bleed);\n" +
     "}"
   );
 
@@ -171,7 +172,7 @@
   gl.bindBuffer(gl.ARRAY_BUFFER, quad);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
 
-  var MAXP = 1400, NB = 40;
+  var MAXP = 1400, NB = 48;
   var inst = new Float32Array((MAXP + NB) * 4), grp = new Float32Array(MAXP + NB);
   var instBuf = gl.createBuffer(), grpBuf = gl.createBuffer();
 
@@ -209,31 +210,34 @@
   }
 
   /* ---------- capa oculta: el segundo mensaje ---------- */
-  var REVEAL_H = ["PRIMERO EN PAPEL,", "LUEGO EN TU PIEL"];
-  var REVEAL_B = ["Cada proyecto empieza con un boceto a mano.",
-                  "Lo paso a stencil, lo ajustamos sobre tu cuerpo",
-                  "y solo entonces tomo la máquina."];
+  var REVEAL_H = ["TU IDEA,", "MI STENCIL"];
+  var REVEAL_B = ["Cada proyecto empieza con un boceto a mano. Lo paso a stencil, lo ajustamos sobre tu cuerpo y solo entonces tomo la máquina."];
   function wrap(ctx, lines, maxW){ var out = []; lines.forEach(function(line){ var words = line.split(" "), cur = "";
       words.forEach(function(w){ var test = cur ? cur + " " + w : w; if (ctx.measureText(test).width > maxW && cur){ out.push(cur); cur = w; } else cur = test; }); if (cur) out.push(cur); }); return out; }
   function drawText(){
     textCanvas.width = canvas.width; textCanvas.height = canvas.height;
     var c = tctx, hr = hero.getBoundingClientRect();
     c.clearRect(0, 0, textCanvas.width, textCanvas.height);
-    c.save(); c.scale(dpr, dpr); c.fillStyle = "#fff"; c.textBaseline = "top";
-    var r1 = l1.getBoundingClientRect(), r2 = l2.getBoundingClientRect();
-    var h1 = r1.height, left = r1.left - hr.left + h1 * 0.02;
-    var size = h1 * 0.5, lh = size * 1.02;
-    c.font = "700 " + size + "px 'Barlow Condensed', 'Arial Narrow', sans-serif";
-    if (L.portrait){ var mw = Math.max(c.measureText(REVEAL_H[0]).width, c.measureText(REVEAL_H[1]).width);
-      var k = Math.min(1.25, (L.vw - 44) / mw); size *= k; lh = size * 1.02; c.font = "700 " + size + "px 'Barlow Condensed', 'Arial Narrow', sans-serif"; }
-    var blockTop = r1.top - hr.top, blockBot = r2.bottom - hr.top;
-    var cy = blockTop + (blockBot - blockTop) * 0.5 - lh;
-    c.fillText(REVEAL_H[0], left, cy); c.fillText(REVEAL_H[1], left, cy + lh);
-    var tr = tagEl.getBoundingClientRect();
-    var fs = parseFloat(getComputedStyle(tagEl).fontSize) * (L.portrait ? 1 : L.s) * 1.02;
-    c.font = "600 " + fs + "px Inter, system-ui, sans-serif";
-    var body = L.portrait ? wrap(c, REVEAL_B, tr.width) : REVEAL_B;
-    body.forEach(function(line, i){ c.fillText(line, tr.left - hr.left, tr.top - hr.top + i * fs * 1.5); });
+    c.save(); c.scale(dpr, dpr); c.fillStyle = "#fff"; c.textBaseline = "middle";
+    var k = L.portrait ? 1 : L.s;
+    // titular revelado: mismo tamaño, peso y posición que el titular visible
+    [[l1, REVEAL_H[0]], [l2, REVEAL_H[1]]].forEach(function(pair){
+      var el = pair[0], txt = pair[1], cs = getComputedStyle(el), r = el.getBoundingClientRect();
+      var fs = parseFloat(cs.fontSize) * k;
+      var ls = (parseFloat(cs.letterSpacing) || 0) * k;
+      c.font = "900 " + fs + "px 'Big Shoulders Stencil Display', 'Arial Narrow', sans-serif";
+      if ("letterSpacing" in c) c.letterSpacing = ls + "px";
+      var w = c.measureText(txt).width, maxW = L.portrait ? L.vw - 40 : Math.max(r.width * 1.12, 10);
+      if (w > maxW){ fs *= maxW / w; c.font = "900 " + fs + "px 'Big Shoulders Stencil Display', 'Arial Narrow', sans-serif"; }
+      c.fillText(txt, r.left - hr.left, r.top - hr.top + r.height / 2);
+    });
+    if ("letterSpacing" in c) c.letterSpacing = "0px";
+    // cuerpo revelado: mismo tamaño, interlineado y caja que el párrafo visible
+    var tr = tagEl.getBoundingClientRect(), tcs = getComputedStyle(tagEl);
+    var bfs = parseFloat(tcs.fontSize) * k, blh = (parseFloat(tcs.lineHeight) || parseFloat(tcs.fontSize) * 1.5) * k;
+    c.font = "600 " + bfs + "px Inter, system-ui, sans-serif"; c.textBaseline = "top";
+    var body = wrap(c, REVEAL_B, Math.max(tr.width, 200));
+    body.forEach(function(line, i){ c.fillText(line, tr.left - hr.left, tr.top - hr.top + i * blh + (blh - bfs) / 2); });
     c.restore();
     gl.bindTexture(gl.TEXTURE_2D, textTex);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
@@ -245,11 +249,11 @@
   /* ---------- manchas de las esquinas (unidades de marco, ancladas a cada esquina) ---------- */
   var BLOBS = [
     // superior izquierda (detrás del nombre)
-    [0, [[-20,-40,190],[170,-30,140],[300,10,80],[60,110,110],[-30,150,90],[230,70,55]]],
+    [0, [[-20,-40,190],[170,-30,140],[300,10,80],[60,110,110],[-30,150,90],[230,70,55],[300,215,9]]],
     // inferior izquierda (viaja con el ornamental)
-    [1, [[-10,20,200],[200,40,130],[30,-190,110],[310,20,70],[150,-110,85],[-20,-300,60]]],
+    [1, [[-10,20,200],[200,40,130],[30,-190,110],[310,20,70],[150,-110,85],[-20,-300,60],[330,-120,12],[250,-250,9]]],
     // inferior derecha (viaja con el timón)
-    [2, [[20,20,220],[-230,40,130],[-30,-240,120],[-170,-130,90],[-370,20,62],[20,-380,70]]]
+    [2, [[20,20,220],[-230,40,130],[-30,-240,120],[-170,-130,90],[-370,20,62],[20,-380,70],[-430,-70,13],[-300,-290,10],[-130,-440,11]]]
   ];
 
   /* ---------- rastro ---------- */
@@ -289,7 +293,7 @@
     var sig = 64 * s * (L.portrait ? 1.1 : 1);
     for (var i = 0; i < pts.length; i++){
       var p = pts[i], w = p.w * life(now - p.t); if (w <= 0.001) continue;
-      inst[n*4] = p.x; inst[n*4+1] = p.y; inst[n*4+2] = sig; inst[n*4+3] = w; grp[n] = -1; n++;
+      inst[n*4] = p.x; inst[n*4+1] = p.y; inst[n*4+2] = p.sg || sig; inst[n*4+3] = w; grp[n] = -1; n++;
     }
     // desplazamiento de las manchas durante la entrada
     var off = [0,0, 0,0, 0,0];
@@ -329,14 +333,19 @@
   /* ---------- puntero: pintar + aro ---------- */
   var last = null, painting = false;
   function local(e){ var r = hero.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
-  function addPoint(x, y, w){ pts.push({ x: x, y: y, t: performance.now() / 1000, w: w }); if (pts.length > MAXP) pts.splice(0, pts.length - MAXP); }
+  function addPoint(x, y, w, sg){ pts.push({ x: x, y: y, t: performance.now() / 1000, w: w, sg: sg || 0 }); if (pts.length > MAXP) pts.splice(0, pts.length - MAXP); }
+  function splatter(x, y){ // gotas pequeñas que saltan del trazo
+    if (Math.random() > 0.11) return;
+    var base = 64 * L.s, ang = Math.random() * Math.PI * 2, d = base * (1.7 + Math.random() * 1.1);
+    addPoint(x + Math.cos(ang) * d, y + Math.sin(ang) * d, 1.0, base * (0.09 + Math.random() * 0.1));
+  }
   function paintTo(p){
     var step = 16 * L.s;
     if (!last){ addPoint(p.x, p.y, 1.0); last = p; return; }
     var dx = p.x - last.x, dy = p.y - last.y, d = Math.sqrt(dx*dx + dy*dy);
     if (d < step) return;
     var nx = dx / d, ny = dy / d, cx = last.x, cy = last.y;
-    while (d >= step){ cx += nx * step; cy += ny * step; d -= step; addPoint(cx, cy, 0.31); }
+    while (d >= step){ cx += nx * step; cy += ny * step; d -= step; addPoint(cx, cy, 0.31); splatter(cx, cy); }
     last = { x: cx, y: cy };
   }
   function moveRing(p){ ring.style.transform = "translate(" + p.x + "px," + p.y + "px)"; }
@@ -361,6 +370,11 @@
     objEls.forEach(function(el){ var d = DEPTH[el.dataset.obj] || 0.5, img = el.firstElementChild;
       img.style.setProperty("--px", (-dx * 14 * d).toFixed(1) + "px"); img.style.setProperty("--py", (-dy * 10 * d).toFixed(1) + "px"); });
   }
+
+  /* ---------- menú: banda de papel al salir del hero ---------- */
+  var navEl = document.querySelector(".nav");
+  function navState(){ if (navEl) navEl.classList.toggle("is-solid", hero.getBoundingClientRect().bottom < 72); }
+  window.addEventListener("scroll", navState, { passive: true }); navState();
 
   /* ---------- arranque ---------- */
   function relayout(){ layout(); resizeGL(); render(performance.now() / 1000); }
