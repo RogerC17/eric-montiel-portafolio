@@ -1,4 +1,4 @@
-/* Recorrido por el estudio guiado por el scroll — Eric Montiel · Propuesta 0.6
+/* Recorrido por el estudio guiado por el scroll — Eric Montiel · Propuesta 0.7
    Secuencia de imágenes WebP dibujada en <canvas>. El progreso del scroll se suaviza con un lerp dependiente del
    tiempo (sin inercia perezosa) y se dibuja por índice fraccional: se mezclan los dos cuadros vecinos con globalAlpha.
    Memoria acotada: solo se mantienen decodificados (ImageBitmap) una ventana deslizante alrededor del cuadro actual
@@ -12,7 +12,7 @@
   var poster = sec.querySelector(".walk__poster");
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var mob = window.matchMedia("(max-width: 760px), (max-aspect-ratio: 4/5)").matches;
-  var SET = mob ? { dir: "m", n: 180, win: 6, coarse: 30 } : { dir: "d", n: 340, win: 8, coarse: 34 };
+  var SET = mob ? { dir: "m", n: 130, win: 5, coarse: 22 } : { dir: "d", n: 240, win: 6, coarse: 24 };
   var N = SET.n, BASE_N = 160;
   var pad3 = function(i){ return ("00" + i).slice(-3); };
   var url = function(i){ return "assets/recorrido/" + SET.dir + "/f" + pad3(i + 1) + ".webp"; };
@@ -25,7 +25,7 @@
   }
   sec.classList.remove("walk--static");
   var ctx = canvas.getContext("2d", { alpha: false });
-  ctx.imageSmoothingQuality = "medium";
+  ctx.imageSmoothingQuality = "high";
   var nav = document.querySelector(".nav");
   var HAS_BMP = typeof createImageBitmap === "function" && typeof fetch === "function";
 
@@ -93,14 +93,15 @@
   /* ---------- lienzo ---------- */
   var cw = 0, ch = 0, dpr = 1;
   function size(){
-    dpr = Math.min(window.devicePixelRatio || 1, mob ? 1.5 : 1.25);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
     cw = pin.clientWidth; ch = pin.clientHeight;
-    var k = Math.min(1, 1600 / (cw * dpr));
-    canvas.width = Math.round(cw * dpr * k); canvas.height = Math.round(ch * dpr * k);
+    canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
     lastKey = ""; dirty = true; kick();
   }
   function nearestAny(i){ for (var d = 0; d < N; d++){ if (bmp[i - d]) return i - d; if (bmp[i + d]) return i + d; } return -1; }
   function dims(b){ return { w: b.naturalWidth || b.width, h: b.naturalHeight || b.height }; }
+  // mezcla de vecinos sutil: fuera de la franja central se muestra el cuadro más cercano (nítido)
+  function mixW(a){ var lo = 0.3, hi = 0.7; if (a <= lo) return 0; if (a >= hi) return 1; var t = (a - lo) / (hi - lo); return t * t * (3 - 2 * t); }
   function cover(b){ var d = dims(b), s = Math.max(canvas.width / d.w, canvas.height / d.h), w = d.w * s, h = d.h * s;
     ctx.drawImage(b, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h); }
   var lastKey = "";
@@ -109,13 +110,13 @@
     var k0 = nearestAny(i0); if (k0 < 0) return;
     var k1 = a > 0.004 ? nearestAny(i1) : k0;
     // si falta el vecino exacto, mezclar con lo más cercano cargado sin saltos
-    var q = Math.round(a * 32);
+    var q = Math.round(mixW(a) * 24);
     var key = k0 + ":" + k1 + ":" + (k0 === k1 ? 0 : q) + ":" + canvas.width;
     if (key === lastKey) return;
     lastKey = key;
     ctx.globalAlpha = 1; cover(bmp[k0]);
-    if (k1 !== k0 && q > 0 && q < 32){ ctx.globalAlpha = q / 32; cover(bmp[k1]); ctx.globalAlpha = 1; }
-    else if (k1 !== k0 && q >= 32){ cover(bmp[k1]); }
+    if (k1 !== k0 && q > 0 && q < 24){ ctx.globalAlpha = q / 24; cover(bmp[k1]); ctx.globalAlpha = 1; }
+    else if (k1 !== k0 && q >= 24){ cover(bmp[k1]); }
     if (poster && poster.style.opacity !== "0") poster.style.opacity = "0";
   }
 
