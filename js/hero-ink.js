@@ -10,7 +10,7 @@
   var scene = hero.querySelector(".scene");
   var title = hero.querySelector(".title");
   var l1 = title.querySelector(".l1"), l2 = title.querySelector(".l2");
-  var tagEl = hero.querySelector(".tag"), authorEl = hero.querySelector(".author");
+  var tagEl = hero.querySelector(".tag");
   var ctas = hero.querySelector(".cta-layer");
   var ring = hero.querySelector(".ring");
   var canvas = document.getElementById("ink");
@@ -50,9 +50,8 @@
       n = Math.min(1, Math.max(0.62, vw / 760));
       L.bs = Math.min(0.75, vw * 0.6 / 411) * 0.9;
       hero.style.setProperty("--ptop", Math.round(150 * L.bs + 64) + "px");
-      var hr = hero.getBoundingClientRect();
-      var ab = authorEl.getBoundingClientRect().bottom - hr.top;
-      var ctaTop = ab + 18;
+      var ab = 0, e = l2; ab = l2.offsetHeight; while (e && e !== hero){ ab += e.offsetTop; e = e.offsetParent; }
+      var ctaTop = ab + 16;
       hero.style.setProperty("--ctaTop", ctaTop + "px");
       var ctaBottom = ctaTop + ctas.offsetHeight + 12;
       hero.style.setProperty("--creditTop", ctaBottom + "px");
@@ -83,11 +82,26 @@
   var blobRide = [ null, { x: 13, y: -43, f: expo(1.3, 3.6), D: 3.6 }, { x: 0, y: -19, f: expo(0.4, 1.3), D: 1.3 } ];
   var introStart = -1, INTRO_DELAY = 0.15, INTRO_END = 3.85;
 
+  function riseLetters(){
+    var k = 0, anims = [];
+    [l1, l2].forEach(function(line){
+      var txt = line.textContent; line.textContent = "";
+      Array.prototype.forEach.call(txt, function(ch){
+        var i = document.createElement("i"); i.className = "ch"; i.textContent = ch === " " ? "\u00a0" : ch; line.appendChild(i);
+        anims.push(i.animate([{ opacity: 0, transform: "translateY(.32em)", filter: "blur(12px)" }, { opacity: 1, transform: "none", filter: "blur(0)" }],
+          { duration: 720, delay: 260 + k * 45, easing: "cubic-bezier(.22,.8,.3,1)", fill: "backwards" }));
+        k++;
+      });
+      line.dataset.txt = txt;
+    });
+    Promise.all(anims.map(function(a){ return a.finished; })).then(function(){ [l1, l2].forEach(function(line){ line.textContent = line.dataset.txt; }); }).catch(function(){});
+  }
+
   function runIntro(){
     hero.classList.remove("pre");
     if (reduce || !Element.prototype.animate) return;
     introStart = performance.now() / 1000;
-    title.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, delay: 300, easing: "cubic-bezier(.3,0,.4,1)", fill: "backwards" });
+    riseLetters();
     scene.querySelectorAll(".obj").forEach(function(el){
       var k = el.dataset.obj, frames = [], i, t;
       if (k === "sirena"){
@@ -232,12 +246,6 @@
       c.fillText(txt, r.left - hr.left, r.top - hr.top + r.height / 2);
     });
     if ("letterSpacing" in c) c.letterSpacing = "0px";
-    // cuerpo revelado: mismo tamaño, interlineado y caja que el párrafo visible
-    var tr = tagEl.getBoundingClientRect(), tcs = getComputedStyle(tagEl);
-    var bfs = parseFloat(tcs.fontSize) * k, blh = (parseFloat(tcs.lineHeight) || parseFloat(tcs.fontSize) * 1.5) * k;
-    c.font = "600 " + bfs + "px Inter, system-ui, sans-serif"; c.textBaseline = "top";
-    var body = wrap(c, REVEAL_B, Math.max(tr.width, 200));
-    body.forEach(function(line, i){ c.fillText(line, tr.left - hr.left, tr.top - hr.top + i * blh + (blh - bfs) / 2); });
     c.restore();
     gl.bindTexture(gl.TEXTURE_2D, textTex);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
@@ -249,7 +257,7 @@
   /* ---------- manchas de las esquinas (unidades de marco, ancladas a cada esquina) ---------- */
   var BLOBS = [
     // superior izquierda (detrás del nombre)
-    [0, [[-20,-40,190],[170,-30,140],[300,10,80],[60,110,110],[-30,150,90],[230,70,55],[300,215,9]]],
+    [0, [[-20,-70,170],[160,-60,120],[290,-30,70],[30,10,85],[220,0,40],[380,-20,8]]],
     // inferior izquierda (viaja con el ornamental)
     [1, [[-10,20,200],[200,40,130],[30,-190,110],[310,20,70],[150,-110,85],[-20,-300,60],[330,-120,12],[250,-250,9]]],
     // inferior derecha (viaja con el timón)
@@ -290,7 +298,7 @@
         inst[n*4] = x; inst[n*4+1] = y; inst[n*4+2] = c[2] * bs; inst[n*4+3] = 1; grp[n] = g; n++;
       }
     }
-    var sig = 64 * s * (L.portrait ? 1.1 : 1);
+    var sig = 64 * 0.66 * s * (L.portrait ? 1.1 : 1);
     for (var i = 0; i < pts.length; i++){
       var p = pts[i], w = p.w * life(now - p.t); if (w <= 0.001) continue;
       inst[n*4] = p.x; inst[n*4+1] = p.y; inst[n*4+2] = p.sg || sig; inst[n*4+3] = w; grp[n] = -1; n++;
@@ -331,16 +339,16 @@
   }
 
   /* ---------- puntero: pintar + aro ---------- */
-  var last = null, painting = false;
+  var last = null, painting = false, painted = false;
   function local(e){ var r = hero.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
   function addPoint(x, y, w, sg){ pts.push({ x: x, y: y, t: performance.now() / 1000, w: w, sg: sg || 0 }); if (pts.length > MAXP) pts.splice(0, pts.length - MAXP); }
   function splatter(x, y){ // gotas pequeñas que saltan del trazo
     if (Math.random() > 0.11) return;
-    var base = 64 * L.s, ang = Math.random() * Math.PI * 2, d = base * (1.7 + Math.random() * 1.1);
+    var base = 64 * 0.66 * L.s, ang = Math.random() * Math.PI * 2, d = base * (1.7 + Math.random() * 1.1);
     addPoint(x + Math.cos(ang) * d, y + Math.sin(ang) * d, 1.0, base * (0.09 + Math.random() * 0.1));
   }
   function paintTo(p){
-    var step = 16 * L.s;
+    var step = 10.5 * L.s; if (!painted){ painted = true; hero.dispatchEvent(new Event("inkpaint")); }
     if (!last){ addPoint(p.x, p.y, 1.0); last = p; return; }
     var dx = p.x - last.x, dy = p.y - last.y, d = Math.sqrt(dx*dx + dy*dy);
     if (d < step) return;
@@ -382,12 +390,17 @@
   window.addEventListener("resize", function(){ clearTimeout(rT); rT = setTimeout(relayout, 80); });
 
   hero.classList.add("pre");
-  var failsafe = setTimeout(function(){ hero.classList.remove("pre"); }, 3000);
+  var failsafe = setTimeout(function(){ hero.classList.remove("pre"); }, 15000);
   var imgs = Array.prototype.map.call(scene.querySelectorAll("img"), function(im){ return im.decode ? im.decode().catch(function(){}) : Promise.resolve(); });
   Promise.all([document.fonts ? document.fonts.ready : Promise.resolve()].concat(imgs)).then(function(){
+    relayout();
+    var gate = window.__heroGate || Promise.resolve();
+    return Promise.race([gate, new Promise(function(r){ setTimeout(r, 14000); })]);
+  }).then(function(){
     clearTimeout(failsafe);
     relayout();
     runIntro();
+    setTimeout(relayout, 1250); // tras el zoom-out de la intro: re-medir el texto revelado sin escala
   });
   layout();
 
