@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eric Montiel — Tatuajes · Propuesta visual 0.1</title>
+<meta name="description" content="Propuesta visual del portafolio de Eric Montiel, tatuador. Prototipo de dirección de diseño.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+<a class="skip" href="#portafolio">Saltar al portafolio</a>
+<header class="nav" id="top">
+  <a class="wordmark" href="#top" aria-label="Eric Montiel, inicio">ERIC<span>MONTIEL</span></a>
+  <nav aria-label="Principal">
+    <ul class="nav__links">
+      <li><a href="#portafolio">Portafolio</a></li>
+      <li><a href="#proceso">Proceso</a></li>
+      <li><a href="#sobre-mi">Sobre mí</a></li>
+      <li><a href="#contacto">Contacto</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+<!-- HERO: tinta que revela -->
+<section class="hero pre" id="hero" aria-labelledby="hero-title">
+  <div class="hero__copy copy">
+    <h1 id="hero-title" class="title" aria-label="Del papel a la piel">
+      <span class="l1" aria-hidden="true">DEL PAPEL</span>
+      <span class="l2" aria-hidden="true">A LA PIEL</span>
+    </h1>
+    <p class="tag">Soy Eric Montiel, tatuador en Bogotá. Hago proyectos de gran escala<br> en blackwork e ilustrativo, con más de 8 años de experiencia.</p>
+    <p class="author">@ericxmontiel</p>
+  </div>
+
+  <canvas id="ink" class="ink" aria-hidden="true"></canvas>
+  <svg class="ink-fallback" aria-hidden="true" viewBox="0 0 1440 968" preserveAspectRatio="xMidYMid slice">
+    <g fill="#111"><circle cx="40" cy="20" r="230"/><circle cx="300" cy="40" r="120"/><circle cx="20" cy="968" r="210"/><circle cx="1420" cy="968" r="240"/><circle cx="1200" cy="968" r="110"/></g>
+  </svg>
+
+  <div class="scene" aria-hidden="true">
+      <div class="obj o-ornamental" data-obj="ornamental"><img class="obj__img" src="assets/disenos/d01-ornamental.webp" alt="" decoding="async" draggable="false"></div>
+      <div class="obj o-maneki" data-obj="maneki"><img class="obj__img" src="assets/disenos/d08-maneki.webp" alt="" decoding="async" draggable="false"></div>
+      <div class="obj o-timon" data-obj="timon"><img class="obj__img" src="assets/disenos/d07-timon.webp" alt="" decoding="async" draggable="false"></div>
+      <div class="obj o-sirena" data-obj="sirena"><img class="obj__img" src="assets/disenos/d03-sirena.webp" alt="" decoding="async" draggable="false"></div>
+      <div class="obj o-aries" data-obj="aries"><img class="obj__img" src="assets/disenos/d04-aries.webp" alt="" decoding="async" draggable="false"></div>
+      <div class="obj o-manga" data-obj="manga"><img class="obj__img" src="assets/disenos/d09-manga.webp" alt="" decoding="async" draggable="false"></div>
+      <div class="obj o-eric" data-obj="eric"><img class="obj__img" src="assets/eric-recorte.webp" alt="" decoding="async" draggable="false"></div>
+  </div>
+
+  <div class="hero__ctas cta-layer">
+    <a class="btn btn--primary" href="#portafolio">Ver portafolio</a>
+    <a class="btn btn--ink" href="https://wa.me/message/PKCDBFROI527I1" target="_blank" rel="noopener">Consultar mi proyecto</a>
+  </div>
+  <p class="hero__credit">Recreaciones de diseños de Eric – reemplazar por arte original</p>
+  <a class="hero__scroll" href="#portafolio">Baja <span aria-hidden="true">↓</span></a>
+  <div class="ring" aria-hidden="true"></div>
+</section>
+
+<div class="ticker dark" aria-hidden="true">
+  <div class="ticker__track">
+    <span>Boceto</span><i>→</i><span>Stencil</span><i>→</i><span>Piel</span><i>✕</i>
+    <span>Blackwork</span><i>✕</i><span>Ilustrativo</span><i>✕</i><span>Bogotá</span><i>✕</i>
+    <span>Boceto</span><i>→</i><span>Stencil</span><i>→</i><span>Piel</span><i>✕</i>
+    <span>Blackwork</span><i>✕</i><span>Ilustrativo</span><i>✕</i><span>Bogotá</span><i>✕</i>
+  </div>
+</div>
+
+<!-- PORTAFOLIO -->
+<section class="portfolio light grain" id="portafolio" aria-labelledby="pf-title">
+  <div class="section-head">
+    <p class="note">01 / Obra</p>
+    <h2 id="pf-title" class="h2">Portafolio</h2>
+    <p class="section-head__aside">Piezas terminadas, una por proyecto. Toca una para ver la composición completa y sus detalles. <em class="pending">Selección de 6 a 9 proyectos pendiente.</em></p>
+  </div>
+  <ul class="grid12 pf-grid">
+      <li class="card span-7 tall" data-reveal>
+        <button class="card__btn" type="button" aria-haspopup="dialog" data-project="01" data-title="Proyecto destacado" data-tag="Blackwork · Antebrazo">
+          <span class="frame card__frame" data-flip-id="p01">
+            <span class="frame__label">Foto de obra – pendiente</span>
+            <span class="reg reg--tl"></span><span class="reg reg--br"></span>
+          </span>
+          <span class="tape tape--a"></span>
+          <span class="card__meta">
+            <span class="card__num">P-01</span>
+            <span class="card__title">Proyecto destacado</span>
+            <span class="card__tag">Blackwork · Antebrazo <em class="pending">por confirmar</em></span>
+          </span>
+        </button>
+      </li>
+      <li class="card span-5" data-reveal>
+        <button class="card__btn" type="button" aria-haspopup="dialog" data-project="02" data-title="Proyecto pendiente" data-tag="Ilustrativo · Brazo">
+          <span class="frame card__frame" data-flip-id="p02">
+            <span class="frame__label">Foto de obra – pendiente</span>
+            <span class="reg reg--tl"></span><span class="reg reg--br"></span>
+          </span>
+          <span class="tape tape--b"></span>
+          <span class="card__meta">
+            <span class="card__num">P-02</span>
+            <span class="card__title">Proyecto pendiente</span>
+            <span class="card__tag">Ilustrativo · Brazo <em class="pending">por confirmar</em></span>
+          </span>
+        </button>
+      </li>
+      <li class="card span-5" data-reveal>
+        <button class="card__btn" type="button" aria-haspopup="dialog" data-project="03" data-title="Proyecto pendiente" data-tag="Blackwork · Espalda">
+          <span class="frame card__frame" data-flip-id="p03">
+            <span class="frame__label">Foto de obra – pendiente</span>
+            <span class="reg reg--tl"></span><span class="reg reg--br"></span>
+          </span>
+          <span class="tape tape--a"></span>
+          <span class="card__meta">
+            <span class="card__num">P-03</span>
+            <span class="card__title">Proyecto pendiente</span>
+            <span class="card__tag">Blackwork · Espalda <em class="pending">por confirmar</em></span>
+          </span>
+        </button>
+      </li>
+      <li class="card span-4" data-reveal>
+        <button class="card__btn" type="button" aria-haspopup="dialog" data-project="04" data-title="Proyecto pendiente" data-tag="Línea fina · Mano">
+          <span class="frame card__frame" data-flip-id="p04">
+            <span class="frame__label">Foto de obra – pendiente</span>
+            <span class="reg reg--tl"></span><span class="reg reg--br"></span>
+          </span>
+          <span class="tape tape--b"></span>
+          <span class="card__meta">
+            <span class="card__num">P-04</span>
+            <span class="card__title">Proyecto pendiente</span>
+            <span class="card__tag">Línea fina · Mano <em class="pending">por confirmar</em></span>
+          </span>
+        </button>
+      </li>
+      <li class="card span-3" data-reveal>
+        <button class="card__btn" type="button" aria-haspopup="dialog" data-project="05" data-title="Proyecto pendiente" data-tag="Ilustrativo · Pierna">
+          <span class="frame card__frame" data-flip-id="p05">
+            <span class="frame__label">Foto de obra – pendiente</span>
+            <span class="reg reg--tl"></span><span class="reg reg--br"></span>
+          </span>
+          <span class="tape tape--a"></span>
+          <span class="card__meta">
+            <span class="card__num">P-05</span>
+            <span class="card__title">Proyecto pendiente</span>
+            <span class="card__tag">Ilustrativo · Pierna <em class="pending">por confirmar</em></span>
+          </span>
+        </button>
+      </li>
+      <li class="card span-4" data-reveal>
+        <button class="card__btn" type="button" aria-haspopup="dialog" data-project="06" data-title="Proyecto pendiente" data-tag="Blackwork · Pecho">
+          <span class="frame card__frame" data-flip-id="p06">
+            <span class="frame__label">Foto de obra – pendiente</span>
+            <span class="reg reg--tl"></span><span class="reg reg--br"></span>
+          </span>
+          <span class="tape tape--b"></span>
+          <span class="card__meta">
+            <span class="card__num">P-06</span>
+            <span class="card__title">Proyecto pendiente</span>
+            <span class="card__tag">Blackwork · Pecho <em class="pending">por confirmar</em></span>
+          </span>
+        </button>
+      </li>
+      <li class="card span-4" data-reveal>
+        <button class="card__btn" type="button" aria-haspopup="dialog" data-project="07" data-title="Proyecto pendiente" data-tag="Ilustrativo · Hombro">
+          <span class="frame card__frame" data-flip-id="p07">
+            <span class="frame__label">Foto de obra – pendiente</span>
+            <span class="reg reg--tl"></span><span class="reg reg--br"></span>
+          </span>
+          <span class="tape tape--a"></span>
+          <span class="card__meta">
+            <span class="card__num">P-07</span>
+            <span class="card__title">Proyecto pendiente</span>
+            <span class="card__tag">Ilustrativo · Hombro <em class="pending">por confirmar</em></span>
+          </span>
+        </button>
+      </li>
+      <li class="card span-4" data-reveal>
+        <button class="card__btn" type="button" aria-haspopup="dialog" data-project="08" data-title="Proyecto pendiente" data-tag="Blackwork · Pantorrilla">
+          <span class="frame card__frame" data-flip-id="p08">
+            <span class="frame__label">Foto de obra – pendiente</span>
+            <span class="reg reg--tl"></span><span class="reg reg--br"></span>
+          </span>
+          <span class="tape tape--b"></span>
+          <span class="card__meta">
+            <span class="card__num">P-08</span>
+            <span class="card__title">Proyecto pendiente</span>
+            <span class="card__tag">Blackwork · Pantorrilla <em class="pending">por confirmar</em></span>
+          </span>
+        </button>
+      </li>
+  </ul>
+</section>
+
+<!-- PROCESO TOGGLE -->
+<section class="process dark grain" id="proceso" aria-labelledby="pr-title">
+  <div class="section-head section-head--dark">
+    <p class="note">02 / Proceso</p>
+    <h2 id="pr-title" class="h2">Boceto, stencil, piel</h2>
+    <p class="section-head__aside">Cada tatuaje pasa por tres estados. Elige uno para verlo.</p>
+  </div>
+  <div class="grid12 pr-wrap">
+    <div class="pr-controls" role="tablist" aria-label="Estado del diseño">
+      <button role="tab" id="t-boceto" aria-selected="true" aria-controls="pr-stage" data-state="boceto"><b>01</b> Boceto<small>Lápiz sobre papel</small></button>
+      <button role="tab" id="t-stencil" aria-selected="false" aria-controls="pr-stage" data-state="stencil" tabindex="-1"><b>02</b> Stencil<small>Papel de transferencia</small></button>
+      <button role="tab" id="t-piel" aria-selected="false" aria-controls="pr-stage" data-state="piel" tabindex="-1"><b>03</b> Piel<small>Resultado tatuado</small></button>
+    </div>
+    <div class="pr-stage" id="pr-stage" role="tabpanel" aria-labelledby="t-boceto" data-state="boceto">
+      <div class="pr-paper">
+        <svg class="pr-svg pr-svg--boceto" viewBox="0 0 400 400" aria-hidden="true">
+          <g class="jit j1">
+  <g class="m-lines">
+    <path d="M200 40 L214 70 L214 250 L200 290 L186 250 L186 70 Z"/>
+    <path d="M200 70 L200 250"/>
+    <path d="M150 250 Q200 270 250 250 L250 262 Q200 282 150 262 Z"/>
+    <path d="M190 262 L190 330 L210 330 L210 262"/>
+    <path d="M190 285 L210 285 M190 305 L210 305"/>
+    <circle cx="200" cy="348" r="18"/>
+    <path d="M120 150 A85 85 0 1 0 280 150 A70 70 0 1 1 120 150 Z"/>
+    <path d="M110 90 l8 -14 l8 14 l-8 14 z M290 120 l6 -10 l6 10 l-6 10 z M95 210 l5 -8 l5 8 l-5 8z"/>
+  </g></g><g class="jit j2">
+  <g class="m-lines">
+    <path d="M200 40 L214 70 L214 250 L200 290 L186 250 L186 70 Z"/>
+    <path d="M200 70 L200 250"/>
+    <path d="M150 250 Q200 270 250 250 L250 262 Q200 282 150 262 Z"/>
+    <path d="M190 262 L190 330 L210 330 L210 262"/>
+    <path d="M190 285 L210 285 M190 305 L210 305"/>
+    <circle cx="200" cy="348" r="18"/>
+    <path d="M120 150 A85 85 0 1 0 280 150 A70 70 0 1 1 120 150 Z"/>
+    <path d="M110 90 l8 -14 l8 14 l-8 14 z M290 120 l6 -10 l6 10 l-6 10 z M95 210 l5 -8 l5 8 l-5 8z"/>
+  </g></g>
+          <path class="guide" d="M200 20 V380 M40 200 H360"/>
+        </svg>
+        <svg class="pr-svg pr-svg--stencil" viewBox="0 0 400 400" aria-hidden="true">
+  <g class="m-lines">
+    <path d="M200 40 L214 70 L214 250 L200 290 L186 250 L186 70 Z"/>
+    <path d="M200 70 L200 250"/>
+    <path d="M150 250 Q200 270 250 250 L250 262 Q200 282 150 262 Z"/>
+    <path d="M190 262 L190 330 L210 330 L210 262"/>
+    <path d="M190 285 L210 285 M190 305 L210 305"/>
+    <circle cx="200" cy="348" r="18"/>
+    <path d="M120 150 A85 85 0 1 0 280 150 A70 70 0 1 1 120 150 Z"/>
+    <path d="M110 90 l8 -14 l8 14 l-8 14 z M290 120 l6 -10 l6 10 l-6 10 z M95 210 l5 -8 l5 8 l-5 8z"/>
+  </g></svg>
+        <div class="pr-skin">
+          <svg class="pr-svg pr-svg--piel" viewBox="0 0 400 400" aria-hidden="true">
+  <g class="m-lines">
+    <path d="M200 40 L214 70 L214 250 L200 290 L186 250 L186 70 Z"/>
+    <path d="M200 70 L200 250"/>
+    <path d="M150 250 Q200 270 250 250 L250 262 Q200 282 150 262 Z"/>
+    <path d="M190 262 L190 330 L210 330 L210 262"/>
+    <path d="M190 285 L210 285 M190 305 L210 305"/>
+    <circle cx="200" cy="348" r="18"/>
+    <path d="M120 150 A85 85 0 1 0 280 150 A70 70 0 1 1 120 150 Z"/>
+    <path d="M110 90 l8 -14 l8 14 l-8 14 z M290 120 l6 -10 l6 10 l-6 10 z M95 210 l5 -8 l5 8 l-5 8z"/>
+  </g></svg>
+          <span class="frame__label">Foto del resultado – pendiente</span>
+        </div>
+        <span class="reg reg--tl"></span><span class="reg reg--br"></span>
+      </div>
+      <p class="pr-caption" aria-live="polite"><span class="pr-cap-state">Boceto</span> — <span class="pr-cap-text">Primero dibujo la idea a mano y ajustamos composición y tamaño.</span></p>
+      <p class="note pr-demo">Ilustración de demostración. Se reemplaza por un boceto, stencil y foto reales de Eric.</p>
+    </div>
+  </div>
+  <ol class="pr-thumbs" aria-label="Los tres estados a la vista">
+    <li><span class="mini mini--boceto"></span>Boceto</li>
+    <li><span class="mini mini--stencil"></span>Stencil</li>
+    <li><span class="mini mini--piel"></span>Piel</li>
+  </ol>
+</section>
+
+<!-- SOBRE MI -->
+<section class="about light grain" id="sobre-mi" aria-labelledby="ab-title">
+  <div class="grid12">
+    <figure class="about__media" data-reveal>
+      <div class="frame about__frame"><span class="frame__label">Retrato – pendiente</span><span class="reg reg--tl"></span><span class="reg reg--br"></span></div>
+      <span class="tape tape--b about__tape"></span>
+      <figcaption class="note">Eric en el estudio <span class="pending">foto pendiente</span></figcaption>
+    </figure>
+    <div class="about__copy" data-reveal>
+      <p class="note">03 / Sobre mí</p>
+      <h2 id="ab-title" class="h2">Hola, soy Eric</h2>
+      <p class="about__lead">Me gusta que cada pieza empiece en papel. Escucho tu idea, la dibujo para tu cuerpo y la trabajo hasta que el stencil quede limpio.</p>
+      <p><em class="pending">Texto provisional.</em> Aquí irá mi biografía real: cómo empecé, qué me inspira y qué tipo de proyectos quiero recibir.</p>
+      <dl class="facts">
+        <div><dt>Ciudad</dt><dd>Bogotá</dd></div>
+        <div><dt>Estilos</dt><dd>Blackwork · Ilustrativo</dd></div>
+        <div><dt>Enfoque</dt><dd>Proyectos de gran escala</dd></div>
+        <div><dt>Experiencia</dt><dd>Más de 8 años</dd></div>
+        <div><dt>Estudio</dt><dd><em class="pending">pendiente</em></dd></div>
+        <div><dt>Instagram</dt><dd><a href="https://www.instagram.com/ericxmontiel/" target="_blank" rel="noopener">@ericxmontiel</a></dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<!-- CONSULTA -->
+<section class="steps dark grain" aria-labelledby="st-title">
+  <div class="section-head section-head--dark">
+    <p class="note">04 / Consulta</p>
+    <h2 id="st-title" class="h2">Así trabajamos</h2>
+    <p class="section-head__aside"><em class="pending">Pasos provisionales: falta confirmar cómo consulta, cotiza y agenda Eric.</em></p>
+  </div>
+  <ol class="grid12 steps__list">
+    <li data-reveal><b>01</b><h3>Cuéntame tu idea</h3><p>Envíame la idea, la zona del cuerpo, un tamaño aproximado y tus referencias.</p></li>
+    <li data-reveal><b>02</b><h3>Revisamos juntos</h3><p>Te respondo con preguntas, una propuesta de enfoque y el valor estimado.</p></li>
+    <li data-reveal><b>03</b><h3>Boceto y stencil</h3><p>Dibujo la pieza para ti. Antes de la sesión la ajustamos y la pasamos a stencil.</p></li>
+    <li data-reveal><b>04</b><h3>Sesión y cuidado</h3><p>Tatuamos y te explico el cuidado para que la pieza cicatrice bien.</p></li>
+  </ol>
+</section>
+
+<!-- CONTACTO -->
+<section class="contact light grain" id="contacto" aria-labelledby="ct-title">
+  <div class="grid12">
+    <div class="contact__head">
+      <p class="note">05 / Contacto</p>
+      <h2 id="ct-title" class="contact__title">¿Tienes<br>una <span class="outline outline--dark">idea</span>?</h2>
+      <p>Cuéntamela. Te respondo para ver si encaja con lo que hago. <em class="pending">Tiempo de respuesta y canales por confirmar.</em></p>
+      <ul class="contact__links">
+        <li><a href="https://www.instagram.com/ericxmontiel/" target="_blank" rel="noopener">Instagram · @ericxmontiel</a></li>
+        <li><a href="https://wa.me/message/PKCDBFROI527I1" target="_blank" rel="noopener">WhatsApp · Agenda tu proyecto</a></li>
+        <li><span>Correo · <em class="pending">pendiente</em></span></li>
+      </ul>
+    </div>
+    <form class="form" onsubmit="event.preventDefault(); this.querySelector('.form__msg').hidden=false;">
+      <label>Tu nombre<input name="nombre" autocomplete="name" required></label>
+      <label>Tu idea<textarea name="idea" rows="4" placeholder="Qué quieres tatuarte y qué significa para ti" required></textarea></label>
+      <div class="form__row">
+        <label>Zona del cuerpo<input name="zona" placeholder="Antebrazo, espalda…"></label>
+        <label>Tamaño aproximado<input name="tamano" placeholder="En centímetros"></label>
+      </div>
+      <button class="btn btn--primary" type="submit">Consultar mi proyecto</button>
+      <p class="form__msg note" hidden role="status">Prototipo: este formulario todavía no envía mensajes.</p>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer class="footer dark">
+  <div class="footer__name" aria-hidden="true">ERIC MONTIEL</div>
+  <div class="footer__row">
+    <span>© 2026 Eric Montiel · Tatuajes</span>
+    <a href="#top">Volver arriba ↑</a>
+    <span>Propuesta 0.2 · Símbolo oficial pendiente</span>
+  </div>
+</footer>
+
+<!-- DETALLE -->
+<div class="detail" id="detail" role="dialog" aria-modal="true" aria-labelledby="dt-title" hidden>
+  <div class="detail__backdrop" data-close></div>
+  <div class="detail__panel">
+    <div class="frame detail__frame" data-flip-id="">
+      <span class="frame__label">Foto de obra – pendiente<br><small>Composición completa</small></span>
+      <span class="reg reg--tl"></span><span class="reg reg--br"></span>
+    </div>
+    <div class="detail__info">
+      <p class="note detail__num">P-01</p>
+      <h2 id="dt-title" class="h2 detail__title">Proyecto</h2>
+      <p class="detail__tag"></p>
+      <p>Aquí irá la historia corta de la pieza: la idea, la zona y cuántas sesiones tomó. <em class="pending">Pendiente</em></p>
+      <div class="detail__thumbs">
+        <div class="frame frame--sm"><span class="frame__label">Detalle – pendiente</span></div>
+        <div class="frame frame--sm"><span class="frame__label">Cicatrizado – pendiente</span></div>
+      </div>
+      <div class="detail__ctas">
+        <a class="btn btn--primary" href="#contacto" data-close>Consultar mi proyecto</a>
+        <button class="btn btn--ghost" type="button" data-close>Cerrar</button>
+      </div>
+    </div>
+    <button class="detail__x" type="button" aria-label="Cerrar detalle" data-close>✕</button>
+  </div>
+</div>
+
+<script src="js/hero-ink.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Flip.min.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,382 @@
+/* Hero «Tinta que revela» — Eric Montiel · Propuesta 0.2
+   Metaballs WebGL2: manchas de las esquinas + rastro del cursor sumados en un FBO a 1/4 de resolución,
+   umbral 0.5 con smoothstep + fwidth. Dentro de la tinta aparece un segundo texto (canvas 2D). */
+(function(){
+  "use strict";
+  var hero = document.getElementById("hero");
+  if (!hero) return;
+  var root = document.documentElement;
+  var copy = hero.querySelector(".copy");
+  var scene = hero.querySelector(".scene");
+  var title = hero.querySelector(".title");
+  var l1 = title.querySelector(".l1"), l2 = title.querySelector(".l2");
+  var tagEl = hero.querySelector(".tag"), authorEl = hero.querySelector(".author");
+  var ctas = hero.querySelector(".cta-layer");
+  var ring = hero.querySelector(".ring");
+  var canvas = document.getElementById("ink");
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var finePointer = window.matchMedia("(pointer: fine)").matches;
+
+  var FW = 1440, FH = 968;
+  var L = { s: 1, ox: 0, oy: 0, bs: 1, vw: 0, vh: 0, portrait: false };
+
+  /* ---------- extrusión del titular: 66 sombras duras ---------- */
+  (function(){
+    var sh = [];
+    for (var i = 1; i <= 22; i++){
+      var x = -0.0028 * i, y = 0.0088 * i;
+      sh.push(x.toFixed(4) + "em " + y.toFixed(4) + "em 0 #111");
+      sh.push((x - 0.03).toFixed(4) + "em " + y.toFixed(4) + "em 0 #111");
+      sh.push((x + 0.03).toFixed(4) + "em " + (y + 0.01).toFixed(4) + "em 0 #111");
+    }
+    title.style.setProperty("--extrude", sh.join(","));
+  })();
+
+  /* ---------- layout: marco 1440×968 escalado ---------- */
+  function layout(){
+    var vw = hero.clientWidth, vh = hero.clientHeight;
+    L.vw = vw; L.vh = vh;
+    L.portrait = vw < 820 || vh > vw * 1.05;
+    hero.classList.toggle("portrait", L.portrait);
+    var s, ox, oy, n;
+    if (!L.portrait){
+      s = Math.max(vw / FW * 0.88, vh / FH);
+      ox = (vw - FW * s) / 2;
+      oy = Math.min(0, vh - FH * s) * 0.3;
+      n = Math.min(1, Math.max(0.7, s));
+      L.bs = s;
+      hero.style.removeProperty("--ptop"); hero.style.removeProperty("--ctaTop"); hero.style.removeProperty("--creditTop");
+    } else {
+      n = Math.min(1, Math.max(0.62, vw / 760));
+      L.bs = Math.min(0.75, vw * 0.6 / 411) * 0.9;
+      hero.style.setProperty("--ptop", Math.round(150 * L.bs + 64) + "px");
+      var hr = hero.getBoundingClientRect();
+      var ab = authorEl.getBoundingClientRect().bottom - hr.top;
+      var ctaTop = ab + 18;
+      hero.style.setProperty("--ctaTop", ctaTop + "px");
+      var ctaBottom = ctaTop + ctas.offsetHeight + 12;
+      hero.style.setProperty("--creditTop", ctaBottom + "px");
+      var avail = Math.max(vh - ctaBottom, vh * 0.4);
+      s = Math.min(avail / 600, vw / 880);           // región útil: Eric + diseños (x 560–1440, y 368–968)
+      oy = vh - FH * s;
+      ox = vw / 2 - 1040 * s;
+      ox = Math.min(0, Math.max(vw - FW * s, ox));
+    }
+    L.s = s; L.ox = ox; L.oy = oy;
+    hero.style.setProperty("--s", s);
+    hero.style.setProperty("--ox", ox + "px");
+    hero.style.setProperty("--oy", oy + "px");
+    hero.style.setProperty("--ring", Math.max(46, 70 * Math.min(s, 1.2)) + "px");
+    root.style.setProperty("--n", n);
+  }
+
+  /* ---------- curvas exponenciales de la entrada ---------- */
+  function expo(tau, D){ var k = 1 - Math.exp(-D / tau); return function(t){ t = Math.min(Math.max(t, 0), D); return (1 - Math.exp(-t / tau)) / k; }; }
+  var INTRO = {
+    eric:       { x: 0,   y: 140,  sc: 1.00, tau: 0.85, D: 2.6 },
+    manga:      { x: 33,  y: -173, sc: 1.20, tau: 1.27, D: 3.65 },
+    aries:      { x: 29,  y: -140, sc: 1.10, tau: 1.15, D: 3.3 },
+    maneki:     { x: -20, y: -120, sc: 1.08, tau: 1.0,  D: 3.0 },
+    ornamental: { x: 27,  y: -86,  sc: 1.06, tau: 1.3,  D: 3.6 },
+    timon:      { x: 0,   y: -19,  sc: 1.00, tau: 0.4,  D: 1.3 }
+  };
+  var blobRide = [ null, { x: 13, y: -43, f: expo(1.3, 3.6), D: 3.6 }, { x: 0, y: -19, f: expo(0.4, 1.3), D: 1.3 } ];
+  var introStart = -1, INTRO_DELAY = 0.15, INTRO_END = 3.85;
+
+  function runIntro(){
+    hero.classList.remove("pre");
+    if (reduce || !Element.prototype.animate) return;
+    introStart = performance.now() / 1000;
+    title.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, delay: 300, easing: "cubic-bezier(.3,0,.4,1)", fill: "backwards" });
+    scene.querySelectorAll(".obj").forEach(function(el){
+      var k = el.dataset.obj, frames = [], i, t;
+      if (k === "sirena"){
+        var D = 2.8, jx = expo(0.38, D), jy = expo(0.6, D);
+        for (i = 0; i <= 48; i++){ t = D * i / 48; var a = jx(t), b = jy(t);
+          frames.push({ transform: "translate(" + (-560 * (1 - a)).toFixed(2) + "px," + (300 * (1 - b)).toFixed(2) + "px) scale(" + (0.5 + 0.5 * b).toFixed(4) + ")" }); }
+        el.animate(frames, { duration: D * 1000, delay: 150, easing: "linear", fill: "backwards" });
+        return;
+      }
+      var c = INTRO[k]; if (!c) return;
+      var f = expo(c.tau, c.D);
+      for (i = 0; i <= 48; i++){ t = c.D * i / 48; var p = 1 - f(t);
+        frames.push({ transform: "translate(" + (c.x * p).toFixed(2) + "px," + (c.y * p).toFixed(2) + "px) scale(" + (1 + (c.sc - 1) * p).toFixed(4) + ")" }); }
+      el.animate(frames, { duration: c.D * 1000, delay: 150, easing: "linear", fill: "backwards" });
+    });
+    requestTick();
+  }
+
+  /* ---------- WebGL2 ---------- */
+  var gl = canvas.getContext("webgl2", { premultipliedAlpha: true, alpha: true, antialias: false });
+  if (!gl){ hero.classList.add("no-gl"); layout(); window.addEventListener("resize", layout); hero.classList.remove("pre"); return; }
+
+  function sh(type, src){ var o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o);
+    if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; }
+  function prog(vs, fs){ var p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p; }
+
+  var splatProg = prog(
+    "#version 300 es\n" +
+    "layout(location=0) in vec2 aCorner;\n" +
+    "layout(location=1) in vec4 aInst;\n" +   // x, y (css px), sigma (css px), weight
+    "layout(location=2) in float aGroup;\n" +
+    "uniform vec2 uView; uniform vec2 uOff[3];\n" +
+    "out vec2 vLocal; out float vW;\n" +
+    "void main(){\n" +
+    "  vec2 c = aInst.xy;\n" +
+    "  if (aGroup > -0.5) c += uOff[int(aGroup)];\n" +
+    "  vec2 p = c + aCorner * aInst.z * 2.4;\n" +
+    "  vLocal = aCorner * 2.4; vW = aInst.w;\n" +
+    "  gl_Position = vec4(p.x / uView.x * 2.0 - 1.0, 1.0 - p.y / uView.y * 2.0, 0.0, 1.0);\n" +
+    "}",
+    "#version 300 es\nprecision highp float;\n" +
+    "in vec2 vLocal; in float vW; out vec4 o;\n" +
+    "void main(){ float v = vW * exp(-dot(vLocal, vLocal)); o = vec4(v, v, v, v); }"
+  );
+
+  var finalProg = prog(
+    "#version 300 es\nlayout(location=0) in vec2 aCorner; void main(){ gl_Position = vec4(aCorner, 0.0, 1.0); }",
+    "#version 300 es\nprecision highp float;\n" +
+    "uniform sampler2D uField; uniform sampler2D uText; uniform vec2 uRes; uniform float uDpr; uniform float uCell; uniform float uScale;\n" +
+    "out vec4 o;\n" +
+    "float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }\n" +
+    "void main(){\n" +
+    "  vec2 uv = gl_FragCoord.xy / uRes;\n" +
+    "  float f = texture(uField, uv).r;\n" +
+    "  float aa = max(fwidth(f) * 0.75, 0.001);\n" +
+    "  float a = smoothstep(0.5 - aa, 0.5 + aa, f);\n" +
+    "  if (a <= 0.0){ o = vec4(0.0); return; }\n" +
+    "  vec3 ink = vec3(0.0667);\n" +
+    "  vec3 violet = vec3(0.655, 0.545, 0.980);\n" +
+    "  vec3 paper = vec3(0.941, 0.929, 0.898);\n" +
+    "  float band = max(aa * 2.5, 0.03);\n" +
+    "  float rim = 1.0 - smoothstep(0.5 + aa, 0.5 + aa + band, f);\n" +
+    "  vec3 col = mix(ink, violet, rim * 0.9);\n" +
+    "  vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);\n" +
+    "  vec2 cell = floor(p / uCell);\n" +
+    "  float h = hash(cell);\n" +
+    "  if (h > 0.8){\n" +
+    "    vec2 sp = (cell + 0.2 + 0.6 * vec2(hash(cell + 17.13), hash(cell + 3.71))) * uCell;\n" +
+    "    float r = mix(0.55, 1.5, h) * uScale * uDpr + 0.35 * uDpr;\n" +
+    "    float st = 1.0 - smoothstep(r, r + 0.9 * uDpr, length(p - sp));\n" +
+    "    col = mix(col, violet, st * mix(0.45, 1.0, h));\n" +
+    "  }\n" +
+    "  float t = texture(uText, uv).a;\n" +
+    "  col = mix(col, paper, t);\n" +
+    "  o = vec4(col * a, a);\n" +
+    "}"
+  );
+
+  var quad = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+
+  var MAXP = 1400, NB = 40;
+  var inst = new Float32Array((MAXP + NB) * 4), grp = new Float32Array(MAXP + NB);
+  var instBuf = gl.createBuffer(), grpBuf = gl.createBuffer();
+
+  var vaoSplat = gl.createVertexArray();
+  gl.bindVertexArray(vaoSplat);
+  gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, instBuf); gl.bufferData(gl.ARRAY_BUFFER, inst.byteLength, gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(1, 1);
+  gl.bindBuffer(gl.ARRAY_BUFFER, grpBuf); gl.bufferData(gl.ARRAY_BUFFER, grp.byteLength, gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(2, 1);
+  var vaoFinal = gl.createVertexArray();
+  gl.bindVertexArray(vaoFinal);
+  gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.bindVertexArray(null);
+
+  var fieldTex = gl.createTexture(), fbo = gl.createFramebuffer(), textTex = gl.createTexture();
+  var fw = 1, fh = 1, dpr = 1;
+  var textCanvas = document.createElement("canvas"), tctx = textCanvas.getContext("2d");
+
+  function setupTex(t){ gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }
+  setupTex(fieldTex); setupTex(textTex);
+
+  function resizeGL(){
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.round(L.vw * dpr)); canvas.height = Math.max(1, Math.round(L.vh * dpr));
+    fw = Math.max(1, Math.ceil(canvas.width / 4)); fh = Math.max(1, Math.ceil(canvas.height / 4));
+    gl.bindTexture(gl.TEXTURE_2D, fieldTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, fw, fh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, fieldTex, 0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    drawText();
+  }
+
+  /* ---------- capa oculta: el segundo mensaje ---------- */
+  var REVEAL_H = ["PRIMERO EN PAPEL,", "LUEGO EN TU PIEL"];
+  var REVEAL_B = ["Cada proyecto empieza con un boceto a mano.",
+                  "Lo paso a stencil, lo ajustamos sobre tu cuerpo",
+                  "y solo entonces tomo la máquina."];
+  function wrap(ctx, lines, maxW){ var out = []; lines.forEach(function(line){ var words = line.split(" "), cur = "";
+      words.forEach(function(w){ var test = cur ? cur + " " + w : w; if (ctx.measureText(test).width > maxW && cur){ out.push(cur); cur = w; } else cur = test; }); if (cur) out.push(cur); }); return out; }
+  function drawText(){
+    textCanvas.width = canvas.width; textCanvas.height = canvas.height;
+    var c = tctx, hr = hero.getBoundingClientRect();
+    c.clearRect(0, 0, textCanvas.width, textCanvas.height);
+    c.save(); c.scale(dpr, dpr); c.fillStyle = "#fff"; c.textBaseline = "top";
+    var r1 = l1.getBoundingClientRect(), r2 = l2.getBoundingClientRect();
+    var h1 = r1.height, left = r1.left - hr.left + h1 * 0.02;
+    var size = h1 * 0.5, lh = size * 1.02;
+    c.font = "700 " + size + "px 'Barlow Condensed', 'Arial Narrow', sans-serif";
+    if (L.portrait){ var mw = Math.max(c.measureText(REVEAL_H[0]).width, c.measureText(REVEAL_H[1]).width);
+      var k = Math.min(1.25, (L.vw - 44) / mw); size *= k; lh = size * 1.02; c.font = "700 " + size + "px 'Barlow Condensed', 'Arial Narrow', sans-serif"; }
+    var blockTop = r1.top - hr.top, blockBot = r2.bottom - hr.top;
+    var cy = blockTop + (blockBot - blockTop) * 0.5 - lh;
+    c.fillText(REVEAL_H[0], left, cy); c.fillText(REVEAL_H[1], left, cy + lh);
+    var tr = tagEl.getBoundingClientRect();
+    var fs = parseFloat(getComputedStyle(tagEl).fontSize) * (L.portrait ? 1 : L.s) * 1.02;
+    c.font = "600 " + fs + "px Inter, system-ui, sans-serif";
+    var body = L.portrait ? wrap(c, REVEAL_B, tr.width) : REVEAL_B;
+    body.forEach(function(line, i){ c.fillText(line, tr.left - hr.left, tr.top - hr.top + i * fs * 1.5); });
+    c.restore();
+    gl.bindTexture(gl.TEXTURE_2D, textTex);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, textCanvas);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+  }
+
+  /* ---------- manchas de las esquinas (unidades de marco, ancladas a cada esquina) ---------- */
+  var BLOBS = [
+    // superior izquierda (detrás del nombre)
+    [0, [[-20,-40,190],[170,-30,140],[300,10,80],[60,110,110],[-30,150,90],[230,70,55]]],
+    // inferior izquierda (viaja con el ornamental)
+    [1, [[-10,20,200],[200,40,130],[30,-190,110],[310,20,70],[150,-110,85],[-20,-300,60]]],
+    // inferior derecha (viaja con el timón)
+    [2, [[20,20,220],[-230,40,130],[-30,-240,120],[-170,-130,90],[-370,20,62],[20,-380,70]]]
+  ];
+
+  /* ---------- rastro ---------- */
+  var pts = [];               // {x, y, t, w} en px CSS del hero
+  var GROW = 0.35, HOLD = 4.0, SHRINK = 0.6;
+  function life(age){
+    if (age < 0) return 0;
+    if (age < GROW){ var k = age / GROW; return 1 - Math.pow(1 - k, 3); }
+    if (age < HOLD) return 1;
+    if (age < HOLD + SHRINK){ var q = (age - HOLD) / SHRINK; return 1 - q * q * (3 - 2 * q); }
+    return 0;
+  }
+
+  var raf = 0, dirty = true;
+  function requestTick(){ if (!raf) raf = requestAnimationFrame(tick); }
+  function tick(){
+    raf = 0;
+    var now = performance.now() / 1000;
+    while (pts.length && now - pts[0].t > HOLD + SHRINK) pts.shift();
+    render(now);
+    var introOn = introStart >= 0 && now - introStart < INTRO_END;
+    if (pts.length || introOn) requestTick();
+  }
+
+  function render(now){
+    var n = 0, s = L.s, bs = L.bs, vw = L.vw, vh = L.vh;
+    for (var b = 0; b < BLOBS.length; b++){
+      var g = BLOBS[b][0], list = BLOBS[b][1];
+      for (var j = 0; j < list.length; j++){
+        var c = list[j], x, y;
+        if (g === 0){ x = c[0] * bs; y = c[1] * bs; }
+        else if (g === 1){ x = c[0] * bs; y = vh + c[1] * bs; }
+        else { x = vw + c[0] * bs; y = vh + c[1] * bs; }
+        inst[n*4] = x; inst[n*4+1] = y; inst[n*4+2] = c[2] * bs; inst[n*4+3] = 1; grp[n] = g; n++;
+      }
+    }
+    var sig = 64 * s * (L.portrait ? 1.1 : 1);
+    for (var i = 0; i < pts.length; i++){
+      var p = pts[i], w = p.w * life(now - p.t); if (w <= 0.001) continue;
+      inst[n*4] = p.x; inst[n*4+1] = p.y; inst[n*4+2] = sig; inst[n*4+3] = w; grp[n] = -1; n++;
+    }
+    // desplazamiento de las manchas durante la entrada
+    var off = [0,0, 0,0, 0,0];
+    if (introStart >= 0){
+      var t = now - introStart - INTRO_DELAY;
+      for (var k = 1; k < 3; k++){ var r = blobRide[k]; var q = 1 - r.f(Math.max(0, t)); off[k*2] = r.x * q * s; off[k*2+1] = r.y * q * s; }
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.viewport(0, 0, fw, fh);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+    gl.useProgram(splatProg);
+    gl.uniform2f(gl.getUniformLocation(splatProg, "uView"), vw, vh);
+    gl.uniform2fv(gl.getUniformLocation(splatProg, "uOff"), off);
+    gl.bindVertexArray(vaoSplat);
+    gl.bindBuffer(gl.ARRAY_BUFFER, instBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, inst.subarray(0, n * 4));
+    gl.bindBuffer(gl.ARRAY_BUFFER, grpBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, grp.subarray(0, n));
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.useProgram(finalProg);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, fieldTex);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, textTex);
+    gl.uniform1i(gl.getUniformLocation(finalProg, "uField"), 0);
+    gl.uniform1i(gl.getUniformLocation(finalProg, "uText"), 1);
+    gl.uniform2f(gl.getUniformLocation(finalProg, "uRes"), canvas.width, canvas.height);
+    gl.uniform1f(gl.getUniformLocation(finalProg, "uDpr"), dpr);
+    gl.uniform1f(gl.getUniformLocation(finalProg, "uCell"), 22 * Math.max(bs, 0.6) * dpr);
+    gl.uniform1f(gl.getUniformLocation(finalProg, "uScale"), Math.max(bs, 0.6));
+    gl.bindVertexArray(vaoFinal);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.bindVertexArray(null);
+  }
+
+  /* ---------- puntero: pintar + aro ---------- */
+  var last = null, painting = false;
+  function local(e){ var r = hero.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  function addPoint(x, y, w){ pts.push({ x: x, y: y, t: performance.now() / 1000, w: w }); if (pts.length > MAXP) pts.splice(0, pts.length - MAXP); }
+  function paintTo(p){
+    var step = 16 * L.s;
+    if (!last){ addPoint(p.x, p.y, 1.0); last = p; return; }
+    var dx = p.x - last.x, dy = p.y - last.y, d = Math.sqrt(dx*dx + dy*dy);
+    if (d < step) return;
+    var nx = dx / d, ny = dy / d, cx = last.x, cy = last.y;
+    while (d >= step){ cx += nx * step; cy += ny * step; d -= step; addPoint(cx, cy, 0.31); }
+    last = { x: cx, y: cy };
+  }
+  function moveRing(p){ ring.style.transform = "translate(" + p.x + "px," + p.y + "px)"; }
+
+  hero.addEventListener("pointermove", function(e){
+    var p = local(e);
+    if (e.pointerType === "mouse"){ ring.classList.add("on"); moveRing(p); }
+    var allow = !reduce && (e.pointerType === "mouse" || painting);
+    if (allow){ paintTo(p); requestTick(); }
+    if (finePointer && !reduce && introStart >= 0 && performance.now() / 1000 - introStart > INTRO_END) parallax(p);
+  });
+  hero.addEventListener("pointerdown", function(e){ last = null; if (e.pointerType !== "mouse"){ painting = true; if (!reduce){ paintTo(local(e)); requestTick(); } } });
+  hero.addEventListener("pointerup", function(e){ painting = false; if (e.pointerType !== "mouse") ring.classList.remove("on"); });
+  hero.addEventListener("pointercancel", function(){ painting = false; last = null; });
+  hero.addEventListener("pointerleave", function(){ last = null; ring.classList.remove("on"); painting = false; });
+
+  /* ---------- parallax sutil de los recortes (tras la entrada) ---------- */
+  var DEPTH = { eric: 0.35, manga: 1, aries: 0.9, sirena: 0.8, maneki: 0.7, timon: 0.6, ornamental: 0.5 };
+  var objEls = scene.querySelectorAll(".obj");
+  function parallax(p){
+    var dx = (p.x / L.vw - 0.5), dy = (p.y / L.vh - 0.5);
+    objEls.forEach(function(el){ var d = DEPTH[el.dataset.obj] || 0.5, img = el.firstElementChild;
+      img.style.setProperty("--px", (-dx * 14 * d).toFixed(1) + "px"); img.style.setProperty("--py", (-dy * 10 * d).toFixed(1) + "px"); });
+  }
+
+  /* ---------- arranque ---------- */
+  function relayout(){ layout(); resizeGL(); render(performance.now() / 1000); }
+  var rT = 0;
+  window.addEventListener("resize", function(){ clearTimeout(rT); rT = setTimeout(relayout, 80); });
+
+  hero.classList.add("pre");
+  var failsafe = setTimeout(function(){ hero.classList.remove("pre"); }, 3000);
+  var imgs = Array.prototype.map.call(scene.querySelectorAll("img"), function(im){ return im.decode ? im.decode().catch(function(){}) : Promise.resolve(); });
+  Promise.all([document.fonts ? document.fonts.ready : Promise.resolve()].concat(imgs)).then(function(){
+    clearTimeout(failsafe);
+    relayout();
+    runIntro();
+  });
+  layout();
+
+  // gancho para pruebas automatizadas (capturas)
+  window.__inkPaint = function(path){ path.forEach(function(p){ paintTo(p); }); last = null; requestTick(); };
+})();
