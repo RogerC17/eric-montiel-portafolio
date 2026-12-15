@@ -1,4 +1,4 @@
-/* Recorrido por el estudio guiado por el scroll — Eric Montiel · Propuesta 0.8
+/* Recorrido por el estudio guiado por el scroll — Eric Montiel · Propuesta 0.9
    Secuencia de imágenes WebP dibujada en <canvas>. El progreso del scroll se suaviza con un lerp dependiente del
    tiempo (sin inercia perezosa) y se dibuja por índice fraccional: se mezclan los dos cuadros vecinos con globalAlpha.
    Memoria acotada: solo se mantienen decodificados (ImageBitmap) una ventana deslizante alrededor del cuadro actual

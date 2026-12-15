@@ -669,6 +669,6 @@ html:not(.js) .intro{display:none}
 }
 @media (max-width:760px) and (max-height:780px),(max-aspect-ratio:4/5) and (max-height:780px){
   .walk__about{padding-top:36px;padding-bottom:max(24px,4svh)}
-  .walk__about .walk__body{font-size:12.5px;line-height:1.4}
+  .walk__about .walk__body{display:none}
   .walk__about .walk__facts{margin:10px 0 12px}
 }
