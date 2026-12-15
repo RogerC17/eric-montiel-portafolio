@@ -125,10 +125,15 @@
   var gl = canvas.getContext("webgl2", { premultipliedAlpha: true, alpha: true, antialias: false });
   if (!gl){ hero.classList.add("no-gl"); layout(); window.addEventListener("resize", layout); hero.classList.remove("pre"); return; }
 
-  function sh(type, src){ var o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o);
-    if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; }
-  function prog(vs, fs){ var p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p; }
+  // compilación en paralelo (KHR_parallel_shader_compile): no bloquea el hilo principal mientras carga la página;
+  // los estados de compilación se comprueban después, cuando el driver terminó
+  var PSC = gl.getExtension("KHR_parallel_shader_compile"), progs = [];
+  function sh(type, src){ var o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return o; }
+  function prog(vs, fs){ var p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p); progs.push(p); return p; }
+  function checkProgs(){
+    if (PSC && progs.some(function(p){ return !gl.getProgramParameter(p, PSC.COMPLETION_STATUS_KHR); })){ setTimeout(checkProgs, 60); return; }
+    if (progs.some(function(p){ return !gl.getProgramParameter(p, gl.LINK_STATUS); })){ if (window.console) console.error("hero-ink: error de shader"); hero.classList.add("no-gl"); }
+  }
 
   var splatProg = prog(
     "#version 300 es\n" +
@@ -200,6 +205,7 @@
     "}"
   );
 
+  setTimeout(checkProgs, 0);
   var quad = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, quad);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);

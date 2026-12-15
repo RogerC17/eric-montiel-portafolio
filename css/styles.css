@@ -757,3 +757,28 @@ button.rw__spine:focus-visible{outline:2px solid #cdb8ff;outline-offset:3px}
 .rw--wide .rw__title{top:300px;left:max(calc(var(--rwl) + 40px),300px);max-width:290px}
 .rw--wide .rw__tname{font-size:46px}
 .rw--wide .rw__card{top:470px}
+
+/* ===== 0.11 · símbolo en el pie + precarga con tinta ===== */
+.footer__mark{display:block;margin:0 auto 36px;width:clamp(140px,15vw,220px);height:auto;opacity:.92}
+.pl{display:none}
+.pl-on{background:#111111}
+.pl-on .pl{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;color:#F0EDE5;animation:plFail 0s 9s forwards}
+@keyframes plFail{to{visibility:hidden}}
+.pl-lock{overflow:hidden}
+.pl__ink{position:absolute;inset:0;overflow:hidden}
+.pl__ink i{position:absolute;width:72vmax;height:72vmax;translate:-50% -50%;background:#111111;transform:scale(1);transition:transform .52s cubic-bezier(.55,0,.3,1) var(--d);will-change:transform}
+.is-exit .pl__ink i{transform:scale(0)}
+.is-skip .pl__ink i{transform:scale(0);transition:transform .3s ease-out 0s}
+.pl__logo{position:relative;width:min(62vw,460px)}
+.pl__logo svg{display:block;width:100%;height:auto;overflow:visible}
+.pl__line{stroke-dasharray:1;stroke-dashoffset:1;transition:opacity .55s .15s}
+.is-fill .pl__line{opacity:0}
+.pl__blots circle{transform-box:fill-box;transform-origin:center;transform:scale(0)}
+.pl__blots circle{transition:transform .5s cubic-bezier(.2,.7,.2,1) var(--d)}
+.is-fill .pl__blots circle{transform:scale(1)}
+.is-exit .pl__logo,.is-exit .pl__count,.is-exit .pl__skip,.is-skip .pl__logo,.is-skip .pl__count,.is-skip .pl__skip{opacity:0;transition:opacity .28s}
+.pl__count{position:absolute;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));translate:-50% 0;margin:0;font:500 10px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.24em;color:rgba(240,237,229,.55)}
+.pl__skip{position:absolute;right:max(20px,env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));font:600 10px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.2em;text-transform:uppercase;color:#F0EDE5;background:none;border:1px solid rgba(240,237,229,.35);border-radius:99px;padding:10px 16px;cursor:pointer}
+.pl__skip:hover{border-color:#A78BFA}
+.pl__skip:focus-visible{outline:2px solid #A78BFA;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.pl{display:none!important}}
