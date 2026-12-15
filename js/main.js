@@ -2,7 +2,7 @@
   "use strict";
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var hasGsap = typeof window.gsap !== "undefined";
-  if (hasGsap) { gsap.registerPlugin(ScrollTrigger, Flip); }
+  if (hasGsap) { gsap.registerPlugin(ScrollTrigger); }
   var EASE = "power3.out";
 
   /* 1. Apariciones suaves de secciones (sin capturar el scroll) */
@@ -72,5 +72,5 @@
     window.__emOpen = function(i){ open(document.querySelectorAll(".pc .card__btn")[i || 0]); };
   }
 
-  scrollFx(); cards(); gallery();
+  scrollFx(); cards();
 })();
