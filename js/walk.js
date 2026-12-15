@@ -1,6 +1,8 @@
-/* Recorrido por el estudio guiado por el scroll — Eric Montiel · Propuesta 0.5
-   Secuencia de imágenes WebP dibujada en <canvas>: el progreso del scroll mueve la cámara desde la entrada
-   hasta la estación de Eric. Carga progresiva (pasadas de 16 → 8 → 4 → 2 → 1 cuadros).
+/* Recorrido por el estudio guiado por el scroll — Eric Montiel · Propuesta 0.6
+   Secuencia de imágenes WebP dibujada en <canvas>. El progreso del scroll se suaviza con un lerp dependiente del
+   tiempo (sin inercia perezosa) y se dibuja por índice fraccional: se mezclan los dos cuadros vecinos con globalAlpha.
+   Memoria acotada: solo se mantienen decodificados (ImageBitmap) una ventana deslizante alrededor del cuadro actual
+   y unos pocos cuadros gruesos fijos; el resto de los bytes se precalienta en la caché HTTP sin decodificar.
    El video es generado con IA; las fotos de obra son reales (@ericxmontiel). */
 (function(){
   "use strict";
@@ -10,7 +12,7 @@
   var poster = sec.querySelector(".walk__poster");
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var mob = window.matchMedia("(max-width: 760px), (max-aspect-ratio: 4/5)").matches;
-  var SET = mob ? { dir: "m", n: 96 } : { dir: "d", n: 160 };
+  var SET = mob ? { dir: "m", n: 180, win: 6, coarse: 30 } : { dir: "d", n: 340, win: 8, coarse: 34 };
   var N = SET.n, BASE_N = 160;
   var pad3 = function(i){ return ("00" + i).slice(-3); };
   var url = function(i){ return "assets/recorrido/" + SET.dir + "/f" + pad3(i + 1) + ".webp"; };
@@ -23,47 +25,97 @@
   }
   sec.classList.remove("walk--static");
   var ctx = canvas.getContext("2d", { alpha: false });
+  ctx.imageSmoothingQuality = "medium";
   var nav = document.querySelector(".nav");
+  var HAS_BMP = typeof createImageBitmap === "function" && typeof fetch === "function";
 
-  /* ---------- carga progresiva ---------- */
-  var imgs = new Array(N), ok = new Array(N), queue = [], seen = {}, active = 0, started = false;
-  [16, 8, 4, 2, 1].forEach(function(st){ for (var i = 0; i < N; i += st) if (!seen[i]){ seen[i] = 1; queue.push(i); } });
-  if (!seen[N - 1]) queue.splice(1, 0, N - 1);
-  else { queue.splice(queue.indexOf(N - 1), 1); queue.splice(1, 0, N - 1); }
-  function pump(){
-    while (active < 6 && queue.length){
-      (function(i){
-        active++;
-        var im = new Image(); im.decoding = "async"; im.src = url(i);
-        var done = function(good){ active--; if (good){ imgs[i] = im; ok[i] = true; dirty = true; kick(); } pump(); };
-        (im.decode ? im.decode() : new Promise(function(r, j){ im.onload = r; im.onerror = j; })).then(function(){ done(true); }, function(){ done(false); });
-      })(queue.shift());
+  /* ---------- decodificación acotada ---------- */
+  var bmp = {};            // índice -> ImageBitmap | HTMLImageElement (decodificado)
+  var pending = {};        // índice -> true mientras se carga
+  var pinned = {};         // cuadros gruesos que nunca se expulsan
+  var coarse = [];
+  for (var c = 0; c < N; c += SET.coarse) coarse.push(c);
+  if (coarse[coarse.length - 1] !== N - 1) coarse.push(N - 1);
+  coarse.forEach(function(i){ pinned[i] = true; });
+  var active = 0, MAXA = mob ? 3 : 5, started = false, centre = 0, dirty = true, warmQ = [], warmStarted = false;
+  var loadedCount = 0;
+
+  function release(i){ var b = bmp[i]; if (b && b.close) { try { b.close(); } catch(e){} } delete bmp[i]; loadedCount--; }
+  function load(i){
+    if (bmp[i] || pending[i]) return; pending[i] = true; active++;
+    var finish = function(b){ active--; delete pending[i];
+      if (b){ bmp[i] = b; loadedCount++; dirty = true; kick(); } pump(); };
+    if (HAS_BMP){
+      fetch(url(i)).then(function(r){ return r.blob(); }).then(function(bl){ return createImageBitmap(bl); }).then(finish, function(){ finish(null); });
+    } else {
+      var im = new Image(); im.decoding = "async"; im.src = url(i);
+      (im.decode ? im.decode() : new Promise(function(r, j){ im.onload = r; im.onerror = j; })).then(function(){ finish(im); }, function(){ finish(null); });
     }
+  }
+  function wanted(){ // pasada gruesa fija + ventana alrededor del cuadro actual, por cercanía
+    var list = [], lo = Math.max(0, centre - SET.win), hi = Math.min(N - 1, centre + SET.win), d, i;
+    for (d = 0; d <= SET.win; d++){ i = centre + d; if (i <= hi) list.push(i); if (d && centre - d >= lo) list.push(centre - d); }
+    return list;
+  }
+  function pump(){
+    if (!started) return;
+    // primero la pasada gruesa (portada visible enseguida), luego la ventana
+    var w = wanted(), i;
+    if (coarse.some(function(k){ return !bmp[k]; }) && !bmp[nearestAny(centre)]){
+      for (i = 0; i < coarse.length && active < MAXA; i++) load(coarse[i]);
+    }
+    for (i = 0; i < w.length && active < MAXA; i++) load(w[i]);
+    for (i = 0; i < coarse.length && active < MAXA; i++) load(coarse[i]);
+    evict();
+    if (active === 0) warm();
+  }
+  function evict(){
+    var lo = centre - SET.win - 3, hi = centre + SET.win + 3;
+    Object.keys(bmp).forEach(function(k){ k = +k; if (!pinned[k] && (k < lo || k > hi)) release(k); });
+  }
+  function warm(){ // precalienta bytes en la caché HTTP (sin decodificar) con baja prioridad
+    if (!warmStarted){ warmStarted = true; for (var i = 0; i < N; i++) warmQ.push(i); }
+    var cn = navigator.connection;
+    if (cn && (cn.saveData || /(^|slow-)2g|3g/.test(cn.effectiveType || ""))) return; // no precalentar con datos limitados
+    if (!warmQ.length || active > 0 || !("fetch" in window)) return;
+    var run = function(){
+      var n = 0;
+      while (warmQ.length && n < 2){ var i = warmQ.shift(); n++; fetch(url(i), { priority: "low" }).then(function(r){ return r.arrayBuffer(); }).catch(function(){}); }
+      if (warmQ.length) setTimeout(run, mob ? 160 : 90);
+    };
+    if (window.requestIdleCallback) window.requestIdleCallback(run, { timeout: 2500 }); else setTimeout(run, 300);
   }
   function start(){ if (started) return; started = true; pump(); }
   if ("IntersectionObserver" in window){
     new IntersectionObserver(function(es){ if (es.some(function(e){ return e.isIntersecting; })) start(); }, { rootMargin: "150% 0px" }).observe(sec);
   } else start();
-  window.addEventListener("load", function(){ setTimeout(start, 1200); });
 
   /* ---------- lienzo ---------- */
   var cw = 0, ch = 0, dpr = 1;
   function size(){
-    dpr = Math.min(window.devicePixelRatio || 1, mob ? 2 : 1.5);
+    dpr = Math.min(window.devicePixelRatio || 1, mob ? 1.5 : 1.25);
     cw = pin.clientWidth; ch = pin.clientHeight;
-    canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
-    dirty = true; kick();
+    var k = Math.min(1, 1600 / (cw * dpr));
+    canvas.width = Math.round(cw * dpr * k); canvas.height = Math.round(ch * dpr * k);
+    lastKey = ""; dirty = true; kick();
   }
-  function nearest(i){ for (var d = 0; d < N; d++){ if (ok[i - d]) return i - d; if (ok[i + d]) return i + d; } return -1; }
-  var drawn = -1;
-  function draw(i){
-    var k = nearest(i); if (k < 0) return;
-    if (k === drawn && !dirty) return;
-    var im = imgs[k], iw = im.naturalWidth, ih = im.naturalHeight;
-    var s = Math.max(canvas.width / iw, canvas.height / ih), w = iw * s, h = ih * s;
-    var ox = mob ? 0.5 : 0.5;
-    ctx.drawImage(im, (canvas.width - w) * ox, (canvas.height - h) / 2, w, h);
-    drawn = k; dirty = false;
+  function nearestAny(i){ for (var d = 0; d < N; d++){ if (bmp[i - d]) return i - d; if (bmp[i + d]) return i + d; } return -1; }
+  function dims(b){ return { w: b.naturalWidth || b.width, h: b.naturalHeight || b.height }; }
+  function cover(b){ var d = dims(b), s = Math.max(canvas.width / d.w, canvas.height / d.h), w = d.w * s, h = d.h * s;
+    ctx.drawImage(b, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h); }
+  var lastKey = "";
+  function draw(x){
+    var i0 = Math.min(N - 1, Math.max(0, Math.floor(x))), a = x - i0, i1 = Math.min(N - 1, i0 + 1);
+    var k0 = nearestAny(i0); if (k0 < 0) return;
+    var k1 = a > 0.004 ? nearestAny(i1) : k0;
+    // si falta el vecino exacto, mezclar con lo más cercano cargado sin saltos
+    var q = Math.round(a * 32);
+    var key = k0 + ":" + k1 + ":" + (k0 === k1 ? 0 : q) + ":" + canvas.width;
+    if (key === lastKey) return;
+    lastKey = key;
+    ctx.globalAlpha = 1; cover(bmp[k0]);
+    if (k1 !== k0 && q > 0 && q < 32){ ctx.globalAlpha = q / 32; cover(bmp[k1]); ctx.globalAlpha = 1; }
+    else if (k1 !== k0 && q >= 32){ cover(bmp[k1]); }
     if (poster && poster.style.opacity !== "0") poster.style.opacity = "0";
   }
 
@@ -92,7 +144,7 @@
   }
 
   /* ---------- bucle ---------- */
-  var target = 0, cur = 0, raf = 0, dirty = true, inView = false;
+  var target = 0, cur = 0, raf = 0, inView = false, lastT = 0, lastOv = -1, TAU = 0.075;
   function progress(){
     var r = sec.getBoundingClientRect(), span = sec.offsetHeight - window.innerHeight;
     inView = r.bottom > 0 && r.top < window.innerHeight;
@@ -100,18 +152,26 @@
     return Math.min(1, Math.max(0, -r.top / Math.max(1, span)));
   }
   function kick(){ if (!raf) raf = requestAnimationFrame(tick); }
-  function tick(){
+  function tick(ts){
     raf = 0;
-    var p = progress();
-    target = p * (N - 1);
+    var dt = lastT ? Math.min(0.05, Math.max(0.001, (ts - lastT) / 1000)) : 0.016; lastT = ts;
+    target = progress() * (N - 1);
     var diff = target - cur;
-    cur = Math.abs(diff) < 0.02 ? target : cur + diff * 0.22;
-    if (inView){ draw(Math.round(cur)); overlay(cur / (N - 1)); }
-    if (Math.abs(target - cur) > 0.01) kick();
+    // lerp independiente de la tasa de cuadros: 1 - e^(-dt/τ)
+    cur = Math.abs(diff) < 0.004 ? target : cur + diff * (1 - Math.exp(-dt / TAU));
+    if (inView){
+      var c = Math.round(cur);
+      if (Math.abs(c - centre) >= 1){ centre = c; pump(); }
+      draw(cur);
+      var p = cur / (N - 1);
+      if (Math.abs(p - lastOv) > 0.0004){ lastOv = p; overlay(p); }
+    }
+    if (Math.abs(target - cur) > 0.004 || dirty){ dirty = false; if (Math.abs(target - cur) > 0.004) kick(); else if (inView) draw(cur); }
+    if (!raf && Math.abs(target - cur) <= 0.004) lastT = 0;
   }
   window.addEventListener("scroll", kick, { passive: true });
   window.addEventListener("resize", function(){ size(); });
   size(); overlay(0);
 
-  window.__walk = { state: function(){ return { n: N, loaded: ok.filter(Boolean).length, drawn: drawn, p: +(cur / (N - 1)).toFixed(3) }; } };
+  window.__walk = { state: function(){ return { n: N, decoded: loadedCount, pinned: coarse.length, drawn: lastKey, p: +(cur / (N - 1)).toFixed(3), centre: centre }; } };
 })();

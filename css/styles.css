@@ -616,3 +616,11 @@ html:not(.js) .intro{display:none}
 .walk__print--g{top:62vh}
 @media (max-width:760px),(max-aspect-ratio:4/5){ .walk__print--g{left:30vw;right:auto;top:38svh} }
 @media (max-width:760px),(max-aspect-ratio:4/5){ .walk__print--g{display:none} }
+
+/* 0.6 — rendimiento: sin mezcla por diferencia ni sombras de gran radio mientras se hace scroll del recorrido */
+.nav.is-walk,.nav.is-solid.is-walk{mix-blend-mode:normal;color:var(--paper);text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.walk__beat,.walk__about{text-shadow:0 1px 10px rgba(0,0,0,.55)}
+.walk__frame{box-shadow:0 0 0 1px #111,0 14px 22px -12px rgba(0,0,0,.8)}
+.walk__prop{filter:drop-shadow(0 10px 8px rgba(0,0,0,.55))}
+.walk__canvas{contain:strict}
+.walk__print,.walk__prop{will-change:opacity,translate}
