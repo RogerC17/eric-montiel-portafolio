@@ -53,7 +53,7 @@
   </div>
 
   <div class="hero__plate cta-layer">
-    <p class="tag">Soy Eric Montiel, tatuador en Bogotá. Hago proyectos de gran escala<br> en blackwork e ilustrativo, con más de 8 años de experiencia.</p>
+    <p class="tag"><span class="tag__full">Soy Eric Montiel, tatuador en Bogotá. Hago proyectos de gran escala<br> en blackwork e ilustrativo, con más de 8 años de experiencia.</span><span class="tag__short">Eric Montiel · tatuador en Bogotá. Blackwork e ilustrativo a gran escala, +8 años.</span></p>
     <p class="author">@ericxmontiel</p>
     <div class="hero__btns">
       <a class="btn btn--primary" href="#portafolio">Ver portafolio</a>
@@ -69,8 +69,8 @@
 <section class="walk walk--static" id="recorrido" aria-label="Recorrido por el estudio">
   <div class="walk__pin">
     <canvas class="walk__canvas" aria-hidden="true"></canvas>
-    <img class="walk__poster" src="assets/recorrido/poster.webp" alt="" decoding="async">
-    <img class="walk__end" src="assets/recorrido/eric-estacion.webp" alt="Eric Montiel tatuando a un cliente en su estación, con aro de luz (escena recreada)" loading="lazy" decoding="async">
+    <picture><source media="(max-width: 760px), (max-aspect-ratio: 4/5)" srcset="assets/recorrido/poster-m.webp"><img class="walk__poster" src="assets/recorrido/poster.webp" alt="" decoding="async"></picture>
+    <img class="walk__end" data-hd-d="assets/recorrido/eric-estacion-hd.webp" data-hd-m="assets/recorrido/eric-estacion-m.webp" alt="Eric Montiel tatuando a un cliente en su estación, con aro de luz (escena recreada)" decoding="async">
     <div class="walk__scrim" aria-hidden="true"></div>
     <div class="walk__beat walk__beat--l" data-in="0" data-out="0.13" data-frame="8">
       <p class="walk__eb">01 <i></i> Bogotá</p>
@@ -104,8 +104,11 @@
     <figure class="walk__print walk__print--e" data-in="0.69" data-out="0.86" data-depth="100"><span class="walk__frame"><img src="assets/obras/obra-03.webp" alt="Tatuaje real de Eric: sirena ilustrativa" loading="lazy" decoding="async" width="640" height="800"></span><figcaption>Obra real · Sirena</figcaption></figure>
     <figure class="walk__print walk__print--f" data-in="0.71" data-out="0.86" data-depth="150"><span class="walk__frame"><img src="assets/obras/obra-04.webp" alt="Tatuaje real de Eric: mujer con cuernos de Aries y un gato" loading="lazy" decoding="async" width="640" height="800"></span><figcaption>Obra real · Aries</figcaption></figure>
     <figure class="walk__print walk__print--g" data-in="0.73" data-out="0.86" data-depth="60"><span class="walk__frame"><img src="assets/obras/obra-08.webp" alt="Tatuaje real de Eric: maneki-neko a color" loading="lazy" decoding="async" width="640" height="800"></span><figcaption>Obra real · Maneki-neko</figcaption></figure>
-    <img class="walk__prop walk__prop--a" src="assets/recorrido/maquina-rotativa.webp" alt="" aria-hidden="true" data-in="0.12" data-out="0.5" data-depth="380" loading="lazy">
-    <img class="walk__prop walk__prop--b" src="assets/recorrido/tinta-negra.webp" alt="" aria-hidden="true" data-in="0.42" data-out="0.82" data-depth="320" loading="lazy">
+    <!-- objetos en primer plano: siempre en la mitad opuesta al texto activo -->
+    <img class="walk__prop walk__prop--a" src="assets/recorrido/maquina-rotativa.webp" alt="" aria-hidden="true" data-in="0.15" data-out="0.32" data-depth="150" loading="lazy">
+    <img class="walk__prop walk__prop--b" src="assets/recorrido/tinta-negra.webp" alt="" aria-hidden="true" data-in="0.33" data-out="0.50" data-depth="140" loading="lazy">
+    <img class="walk__prop walk__prop--a walk__prop--a2" src="assets/recorrido/maquina-rotativa.webp" alt="" aria-hidden="true" data-in="0.51" data-out="0.68" data-depth="150" loading="lazy">
+    <img class="walk__prop walk__prop--b walk__prop--b2" src="assets/recorrido/tinta-negra.webp" alt="" aria-hidden="true" data-in="0.69" data-out="0.86" data-depth="140" loading="lazy">
     <div class="walk__about" id="sobre-mi-texto" data-in="0.89" data-out="1.01" data-frame="159" aria-labelledby="ab-title">
       <p class="walk__eb">06 <i></i> Sobre mí</p>
       <h2 id="ab-title" class="walk__title">Hola, soy Eric</h2>
@@ -241,7 +244,7 @@
   <div class="footer__row">
     <span>© 2026 Eric Montiel · Tatuajes</span>
     <a href="#top">Volver arriba ↑</a>
-    <span>Propuesta 0.7 · Símbolo oficial pendiente</span>
+    <span>Propuesta 0.8 · Símbolo oficial pendiente</span>
   </div>
 </footer>
 

@@ -16,6 +16,9 @@
   var canvas = document.getElementById("ink");
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var finePointer = window.matchMedia("(pointer: fine)").matches;
+  var coarse = window.matchMedia("(pointer: coarse)").matches;
+  // móvil / pantallas estrechas: WebGL más liviano (menos resolución y un shader simple que compila rápido)
+  var LITE = coarse || Math.min(window.innerWidth, screen.width || 9999) < 820;
 
   var FW = 1440, FH = 968;
   var L = { s: 1, ox: 0, oy: 0, bs: 1, vw: 0, vh: 0, portrait: false };
@@ -49,17 +52,15 @@
     } else {
       n = Math.min(1, Math.max(0.62, vw / 760));
       L.bs = Math.min(0.75, vw * 0.6 / 411) * 0.9;
-      hero.style.setProperty("--ptop", Math.round(150 * L.bs + 64) + "px");
+      // retrato: titular arriba · Eric y 3 diseños flotando en el centro · placa compacta abajo
+      hero.style.setProperty("--ptop", Math.round(Math.max(78, Math.min(110, vh * 0.1))) + "px");
       var ab = 0, e = l2; ab = l2.offsetHeight; while (e && e !== hero){ ab += e.offsetTop; e = e.offsetParent; }
-      var ctaTop = ab + 16;
-      hero.style.setProperty("--ctaTop", ctaTop + "px");
-      var ctaBottom = ctaTop + ctas.offsetHeight + 12;
-      hero.style.setProperty("--creditTop", ctaBottom + "px");
-      var avail = Math.max(vh - ctaBottom, vh * 0.4);
-      s = Math.min(avail / 600, vw / 880);           // región útil: Eric + diseños (x 560–1440, y 368–968)
-      oy = vh - FH * s;
-      ox = vw / 2 - 1040 * s;
-      ox = Math.min(0, Math.max(vw - FW * s, ox));
+      var plateH = ctas.offsetHeight, plateTop = vh - 30 - plateH;
+      hero.style.setProperty("--plateH", plateH + "px");
+      var avail = Math.max(plateTop - ab - 14, vh * 0.22);
+      s = Math.min(avail / 600, vw / 830);           // región útil: Eric + 3 diseños (x ≈ 585–1400, y 368–968)
+      ox = vw / 2 - 994 * s;
+      oy = ab + 6 + (avail - 600 * s) / 2 - 368 * s;
     }
     L.s = s; L.ox = ox; L.oy = oy;
     hero.style.setProperty("--s", s);
@@ -148,9 +149,26 @@
     "void main(){ float v = vW * exp(-dot(vLocal, vLocal)); o = vec4(v, v, v, v); }"
   );
 
+  var LITE_FS = "#version 300 es\nprecision mediump float;\n" +
+    "uniform sampler2D uField; uniform sampler2D uText; uniform vec2 uRes; uniform float uDpr;\n" +
+    "out vec4 o;\n" +
+    "float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }\n" +
+    "float vn(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);\n" +
+    "  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y); }\n" +
+    "void main(){\n" +
+    "  vec2 uv = gl_FragCoord.xy / uRes;\n" +
+    "  vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y) / uDpr;\n" +
+    "  float fe = texture(uField, uv).r + (vn(p / 40.0) - 0.5) * 0.12;\n" +
+    "  float aa = max(fwidth(fe) * 0.75, 0.002);\n" +
+    "  float a = smoothstep(0.5 - aa, 0.5 + aa, fe);\n" +
+    "  if (a <= 0.002){ o = vec4(0.0); return; }\n" +
+    "  vec3 col = vec3(0.03, 0.028, 0.032);\n" +
+    "  col = mix(col, vec3(0.941, 0.929, 0.898), texture(uText, uv).a);\n" +
+    "  o = vec4(col * a, a);\n" +
+    "}";
   var finalProg = prog(
     "#version 300 es\nlayout(location=0) in vec2 aCorner; void main(){ gl_Position = vec4(aCorner, 0.0, 1.0); }",
-    "#version 300 es\nprecision highp float;\n" +
+    LITE ? LITE_FS : "#version 300 es\nprecision highp float;\n" +
     "uniform sampler2D uField; uniform sampler2D uText; uniform vec2 uRes; uniform float uDpr;\n" +
     "out vec4 o;\n" +
     "float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }\n" +
@@ -212,7 +230,7 @@
   setupTex(fieldTex); setupTex(textTex);
 
   function resizeGL(){
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = Math.min(window.devicePixelRatio || 1, LITE ? 1.25 : 2);
     canvas.width = Math.max(1, Math.round(L.vw * dpr)); canvas.height = Math.max(1, Math.round(L.vh * dpr));
     fw = Math.max(1, Math.ceil(canvas.width / 4)); fh = Math.max(1, Math.ceil(canvas.height / 4));
     gl.bindTexture(gl.TEXTURE_2D, fieldTex);
@@ -365,7 +383,30 @@
     if (allow){ paintTo(p); requestTick(); }
     if (finePointer && !reduce && introStart >= 0 && performance.now() / 1000 - introStart > INTRO_END) parallax(p);
   });
-  hero.addEventListener("pointerdown", function(e){ last = null; if (e.pointerType !== "mouse"){ painting = true; if (!reduce){ paintTo(local(e)); requestTick(); } } });
+  hero.addEventListener("pointerdown", function(e){ last = null; if (e.pointerType === "pen"){ painting = true; if (!reduce){ paintTo(local(e)); requestTick(); } } });
+  // táctil: pinta con touchmove pasivo, así el scroll vertical de la página sigue funcionando
+  function touchPt(t){ var r = hero.getBoundingClientRect(); return { x: t.clientX - r.left, y: t.clientY - r.top }; }
+  hero.addEventListener("touchstart", function(e){ lastTouch = performance.now(); stopDrift(); last = null; if (!reduce && e.touches[0]){ paintTo(touchPt(e.touches[0])); requestTick(); } }, { passive: true });
+  hero.addEventListener("touchmove", function(e){ lastTouch = performance.now(); if (!reduce && e.touches[0]){ paintTo(touchPt(e.touches[0])); requestTick(); } }, { passive: true });
+  hero.addEventListener("touchend", function(){ last = null; }, { passive: true });
+  // en pantallas táctiles, cuando nadie toca, un trazo suave recorre el hero de vez en cuando
+  var lastTouch = 0, driftRaf = 0, driftT0 = 0, driftTimer = 0;
+  function heroVisible(){ var r = hero.getBoundingClientRect(); return r.bottom > r.height * 0.4 && r.top < r.height * 0.6 && !document.hidden; }
+  function stopDrift(){ if (driftRaf){ cancelAnimationFrame(driftRaf); driftRaf = 0; last = null; } }
+  function drift(){
+    if (reduce || !coarse) return;
+    clearTimeout(driftTimer);
+    if (performance.now() - lastTouch < 4000 || !heroVisible()){ driftTimer = setTimeout(drift, 2500); return; }
+    driftT0 = performance.now(); last = null;
+    var ph = Math.random() * 6.28, top = (L.portrait ? parseFloat(hero.style.getPropertyValue("--ptop")) || 90 : L.vh * 0.2);
+    (function step(){
+      var t = (performance.now() - driftT0) / 1000;
+      if (t > 2.6){ driftRaf = 0; last = null; driftTimer = setTimeout(drift, 6500); return; }
+      var x = L.vw * (0.5 + 0.36 * Math.sin(ph + t * 1.25)), y = top + L.vh * (0.12 + 0.1 * Math.sin(ph * 0.7 + t * 2.1));
+      paintTo({ x: x, y: y }); requestTick();
+      driftRaf = requestAnimationFrame(step);
+    })();
+  }
   hero.addEventListener("pointerup", function(e){ painting = false; if (e.pointerType !== "mouse") ring.classList.remove("on"); });
   hero.addEventListener("pointercancel", function(){ painting = false; last = null; });
   hero.addEventListener("pointerleave", function(){ last = null; ring.classList.remove("on"); painting = false; });
@@ -400,10 +441,12 @@
     clearTimeout(failsafe);
     relayout();
     runIntro();
-    setTimeout(relayout, 1250); // tras el zoom-out de la intro: re-medir el texto revelado sin escala
+    setTimeout(relayout, 1250);
+    if (coarse) driftTimer = setTimeout(drift, 4200); // tras el zoom-out de la intro: re-medir el texto revelado sin escala
   });
   layout();
 
   // gancho para pruebas automatizadas (capturas)
+  window.__inkPts = function(){ return pts.length; };
   window.__inkPaint = function(path){ path.forEach(function(p){ paintTo(p); }); last = null; requestTick(); };
 })();
