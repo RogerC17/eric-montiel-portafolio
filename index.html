@@ -3,29 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Eric Montiel — Tatuajes · Propuesta visual 0.4</title>
+<title>Eric Montiel — Tatuajes · Propuesta visual 0.5</title>
 <meta name="description" content="Eric Montiel, tatuador en Bogotá. Proyectos de gran escala en blackwork e ilustrativo. Recorrido por el estudio y portafolio.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@800;900&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="assets/estudio/intro-poster.webp">
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="css/styles.css">
-<script>document.documentElement.classList.add("js");window.__heroGate=new Promise(function(r){window.__heroOpen=r});</script>
+<script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
-<div class="intro" id="intro" aria-hidden="true">
-  <div class="intro__media">
-    <video class="intro__v" muted playsinline preload="auto" disablepictureinpicture><source src="assets/estudio/intro.mp4" type="video/mp4"></video>
-    <img class="intro__poster" src="assets/estudio/intro-poster.webp" alt="" decoding="async">
-  </div>
-  <button class="intro__skip" type="button" tabindex="-1">Saltar intro</button>
-</div>
 <a class="skip" href="#portafolio">Saltar al portafolio</a>
 <header class="nav" id="top">
   <a class="wordmark" href="#top" aria-label="Eric Montiel, inicio">ERIC<span>MONTIEL</span></a>
   <nav aria-label="Principal">
     <ul class="nav__links">
-      <li><a href="#estudio" data-tour>Proceso</a></li>
+      <li><a href="#recorrido">Proceso</a></li>
       <li><a href="#portafolio">Portafolio</a></li>
       <li><a href="#sobre-mi">Sobre mí</a></li>
       <li><a href="#contacto">Contacto</a></li>
@@ -34,24 +27,7 @@
 </header>
 
 <main>
-<!-- ESCENARIO: el hero de tinta se disuelve sobre el recorrido por el estudio -->
-<section class="stage" id="estudio" aria-label="Recorrido por el estudio">
-  <div class="tour" id="tour" role="region" aria-roledescription="carrusel" aria-label="Recorrido por el estudio en 6 estaciones">
-    <div class="tour__layers"></div>
-    <canvas class="motes motes--tour" aria-hidden="true"></canvas>
-    <div class="tour__bar">
-      <p class="tour__count" aria-live="polite"><b class="tour__cur">01</b> <i></i> <span>06</span></p>
-      <div class="tour__arrows">
-        <button class="tour__arrow tour__prev" type="button" aria-label="Estación anterior">←</button>
-        <button class="tour__arrow tour__next" type="button" aria-label="Estación siguiente">→</button>
-      </div>
-      <div class="tour__thumbs" role="tablist" aria-label="Estaciones"><span class="tour__line" aria-hidden="true"></span></div>
-      <p class="tour__hint" aria-hidden="true"><span>⟵</span> Arrastra para explorar</p>
-    </div>
-    <p class="tour__credit">Fotos de obra: reales, de @ericxmontiel · Escenarios y utensilios: ambientación generada</p>
-  </div>
-
-  <!-- HERO: tinta que revela -->
+<!-- HERO: tinta que revela -->
 <section class="hero pre" id="hero" aria-labelledby="hero-title">
   <div class="hero__copy copy">
     <h1 id="hero-title" class="title" aria-label="Del papel a la piel">
@@ -84,10 +60,71 @@
       <a class="btn btn--ink" href="https://wa.me/message/PKCDBFROI527I1" target="_blank" rel="noopener">Consultar mi proyecto</a>
     </div>
   </div>
-  <button class="hero__enter" type="button">Entrar al estudio <span aria-hidden="true">↓</span></button>
+  <a class="hero__enter" href="#recorrido">Entrar al estudio <span aria-hidden="true">↓</span></a>
   <p class="hero__credit">Recreaciones de diseños de Eric – reemplazar por arte original</p>
   <div class="ring" aria-hidden="true"></div>
 </section>
+
+<!-- RECORRIDO: el scroll mueve la cámara por el estudio hasta la estación de Eric -->
+<section class="walk walk--static" id="recorrido" aria-label="Recorrido por el estudio">
+  <div class="walk__pin">
+    <canvas class="walk__canvas" aria-hidden="true"></canvas>
+    <img class="walk__poster" src="assets/recorrido/poster.webp" alt="" decoding="async">
+    <img class="walk__end" src="assets/recorrido/eric-estacion.webp" alt="Eric Montiel tatuando a un cliente en su estación, con aro de luz (escena recreada)" loading="lazy" decoding="async">
+    <div class="walk__scrim" aria-hidden="true"></div>
+    <div class="walk__beat walk__beat--l" data-in="0" data-out="0.13" data-frame="8">
+      <p class="walk__eb">01 <i></i> Bogotá</p>
+      <h2 class="walk__title">Bienvenido al estudio</h2>
+      <p class="walk__body">Soy Eric Montiel, tatuador en Bogotá. Llevo más de 8 años haciendo tatuajes. Entra, te muestro cómo trabajo.</p>
+    </div>
+    <div class="walk__beat walk__beat--r" data-in="0.15" data-out="0.31" data-frame="52">
+      <p class="walk__eb">02 <i></i> Boceto a mano</p>
+      <h2 class="walk__title">Todo empieza en papel</h2>
+      <p class="walk__body">Escucho tu idea y la dibujo a mano, pensada para tu cuerpo. Ajustamos composición y tamaño antes de tocar la piel.</p>
+    </div>
+    <figure class="walk__print walk__print--a" data-in="0.15" data-out="0.33" data-depth="90"><span class="walk__frame"><img src="assets/obras/obra-09.webp" alt="Tatuaje real de Eric: chica manga en negro y salmón" loading="lazy" decoding="async" width="640" height="800"></span><figcaption>Obra real · Ilustrativo</figcaption></figure>
+    <div class="walk__beat walk__beat--l" data-in="0.33" data-out="0.49" data-frame="78">
+      <p class="walk__eb">03 <i></i> Stencil</p>
+      <h2 class="walk__title">La guía exacta sobre tu piel</h2>
+      <p class="walk__body">Paso las líneas limpias al papel de transferencia y lo coloco sobre tu cuerpo. Si algo no encaja, lo movemos antes de empezar.</p>
+    </div>
+    <figure class="walk__print walk__print--b" data-in="0.33" data-out="0.51" data-depth="110"><span class="walk__frame"><img src="assets/obras/obra-07.webp" alt="Tatuaje real de Eric: timón con marinero y rosa" loading="lazy" decoding="async" width="640" height="800"></span><figcaption>Obra real · Timón y marinero</figcaption></figure>
+    <div class="walk__beat walk__beat--r" data-in="0.51" data-out="0.67" data-frame="100">
+      <p class="walk__eb">04 <i></i> Piel</p>
+      <h2 class="walk__title">Blackwork & ilustrativo</h2>
+      <p class="walk__body">Negros sólidos, líneas firmes y piezas ilustradas que se leen de lejos y se disfrutan de cerca.</p>
+    </div>
+    <figure class="walk__print walk__print--c" data-in="0.51" data-out="0.69" data-depth="80"><span class="walk__frame"><img src="assets/obras/obra-01.webp" alt="Tatuaje real de Eric: pieza ornamental en blackwork en la espalda" loading="lazy" decoding="async" width="640" height="800"></span><figcaption>Obra real · Blackwork</figcaption></figure>
+    <figure class="walk__print walk__print--d" data-in="0.53" data-out="0.69" data-depth="140"><span class="walk__frame"><img src="assets/obras/obra-02.webp" alt="Tatuaje real de Eric: brazo trabajado en blackwork" loading="lazy" decoding="async" width="640" height="800"></span><figcaption>Obra real · Brazo</figcaption></figure>
+    <div class="walk__beat walk__beat--l" data-in="0.69" data-out="0.84" data-frame="126">
+      <p class="walk__eb">05 <i></i> Gran escala</p>
+      <h2 class="walk__title">Proyectos que se construyen por sesiones</h2>
+      <p class="walk__body">Espaldas, brazos y piernas completas. En los proyectos grandes avanzamos por sesiones, con calma y con un plan.</p>
+    </div>
+    <figure class="walk__print walk__print--e" data-in="0.69" data-out="0.86" data-depth="100"><span class="walk__frame"><img src="assets/obras/obra-03.webp" alt="Tatuaje real de Eric: sirena ilustrativa" loading="lazy" decoding="async" width="640" height="800"></span><figcaption>Obra real · Sirena</figcaption></figure>
+    <figure class="walk__print walk__print--f" data-in="0.71" data-out="0.86" data-depth="150"><span class="walk__frame"><img src="assets/obras/obra-04.webp" alt="Tatuaje real de Eric: mujer con cuernos de Aries y un gato" loading="lazy" decoding="async" width="640" height="800"></span><figcaption>Obra real · Aries</figcaption></figure>
+    <figure class="walk__print walk__print--g" data-in="0.73" data-out="0.86" data-depth="60"><span class="walk__frame"><img src="assets/obras/obra-08.webp" alt="Tatuaje real de Eric: maneki-neko a color" loading="lazy" decoding="async" width="640" height="800"></span><figcaption>Obra real · Maneki-neko</figcaption></figure>
+    <img class="walk__prop walk__prop--a" src="assets/recorrido/maquina-rotativa.webp" alt="" aria-hidden="true" data-in="0.12" data-out="0.5" data-depth="380" loading="lazy">
+    <img class="walk__prop walk__prop--b" src="assets/recorrido/tinta-negra.webp" alt="" aria-hidden="true" data-in="0.42" data-out="0.82" data-depth="320" loading="lazy">
+    <div class="walk__about" id="sobre-mi-texto" data-in="0.89" data-out="1.01" data-frame="159" aria-labelledby="ab-title">
+      <p class="walk__eb">06 <i></i> Sobre mí</p>
+      <h2 id="ab-title" class="walk__title">Hola, soy Eric</h2>
+      <p class="walk__body">Me gusta que cada pieza empiece en papel. Escucho tu idea, la dibujo para tu cuerpo y la trabajo hasta que el stencil quede limpio.</p>
+      <dl class="walk__facts">
+        <div><dt>Ciudad</dt><dd>Bogotá</dd></div>
+        <div><dt>Estilos</dt><dd>Blackwork · Ilustrativo</dd></div>
+        <div><dt>Enfoque</dt><dd>Proyectos de gran escala</dd></div>
+        <div><dt>Experiencia</dt><dd>Más de 8 años</dd></div>
+      </dl>
+      <div class="walk__ctas"><a class="btn btn--ink" href="https://wa.me/message/PKCDBFROI527I1" target="_blank" rel="noopener">Consultar mi proyecto</a><a class="walk__ig" href="https://www.instagram.com/ericxmontiel/" target="_blank" rel="noopener">@ericxmontiel</a></div>
+    </div>
+    <div class="walk__progress" aria-hidden="true">
+      <span class="walk__count"><b>01</b> / 06</span>
+      <span class="walk__track"><span class="walk__fill"></span></span>
+    </div>
+    <p class="walk__credit">Recorrido y escena de Eric: video generado con IA · Fotos de obra: reales, de @ericxmontiel</p>
+  </div>
+  <span class="walk__anchor" id="sobre-mi" aria-hidden="true"></span>
 </section>
 
 <div class="ticker dark" aria-hidden="true">
@@ -98,6 +135,10 @@
     <span>Blackwork</span><i>✕</i><span>Ilustrativo</span><i>✕</i><span>Bogotá</span><i>✕</i>
   </div>
 </div>
+
+<!-- PORTAFOLIO -->
+
+<!-- PORTAFOLIO: fotos reales -->
 
 <!-- PORTAFOLIO -->
 
@@ -154,31 +195,6 @@
   </ul>
 </section>
 
-<!-- SOBRE MÍ -->
-<section class="about light grain" id="sobre-mi" aria-labelledby="ab-title">
-  <div class="grid12">
-    <figure class="about__media" data-reveal>
-      <div class="about__frame about__photo"><img src="assets/eric-sobre-mi.webp" alt="Eric Montiel tatuando en su estación, con guantes y aro de luz (imagen recreada)" loading="lazy" decoding="async" width="960" height="1200"></div>
-      <span class="tape tape--b about__tape"></span>
-      <figcaption class="note">Eric en la estación <span class="pending">retrato recreado a partir de mis fotos – reemplazar por foto real</span></figcaption>
-    </figure>
-    <div class="about__copy" data-reveal>
-      <p class="note">02 / Sobre mí</p>
-      <h2 id="ab-title" class="h2">Hola, soy Eric</h2>
-      <p class="about__lead">Me gusta que cada pieza empiece en papel. Escucho tu idea, la dibujo para tu cuerpo y la trabajo hasta que el stencil quede limpio.</p>
-      <p><em class="pending">Texto provisional.</em> Aquí irá mi biografía real: cómo empecé, qué me inspira y qué tipo de proyectos quiero recibir.</p>
-      <dl class="facts">
-        <div><dt>Ciudad</dt><dd>Bogotá</dd></div>
-        <div><dt>Estilos</dt><dd>Blackwork · Ilustrativo</dd></div>
-        <div><dt>Enfoque</dt><dd>Proyectos de gran escala</dd></div>
-        <div><dt>Experiencia</dt><dd>Más de 8 años</dd></div>
-        <div><dt>Estudio</dt><dd><em class="pending">pendiente</em></dd></div>
-        <div><dt>Instagram</dt><dd><a href="https://www.instagram.com/ericxmontiel/" target="_blank" rel="noopener">@ericxmontiel</a></dd></div>
-      </dl>
-    </div>
-  </div>
-</section>
-
 <section class="steps dark grain" aria-labelledby="st-title">
   <div class="section-head section-head--dark">
     <p class="note">03 / Consulta</p>
@@ -225,7 +241,7 @@
   <div class="footer__row">
     <span>© 2026 Eric Montiel · Tatuajes</span>
     <a href="#top">Volver arriba ↑</a>
-    <span>Propuesta 0.4 · Símbolo oficial pendiente</span>
+    <span>Propuesta 0.5 · Símbolo oficial pendiente</span>
   </div>
 </footer>
 
@@ -249,7 +265,7 @@
 </div>
 
 <script src="js/hero-ink.js"></script>
-<script src="js/tour.js"></script>
+<script src="js/walk.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Flip.min.js"></script>
