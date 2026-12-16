@@ -1112,3 +1112,8 @@ html.menu-open,html.menu-open body{overflow:hidden}
 input,textarea{caret-color:var(--violet)}
 html{scrollbar-color:#A78BFA #111111}
 @media (max-width:600px){ .footer__name{font-size:clamp(40px,15vw,72px)} }
+
+/* ===== 0.16.1 · el símbolo del pie es un enlace «volver al inicio» (mismo aspecto) ===== */
+.footer__mark-link{position:relative;z-index:1;display:block;width:fit-content;margin:0 auto;line-height:0;color:inherit;text-decoration:none}
+.footer__mark-link .footer__mark{margin-left:auto;margin-right:auto}
+.footer__mark-link:focus-visible{outline:3px solid var(--violet);outline-offset:8px}
