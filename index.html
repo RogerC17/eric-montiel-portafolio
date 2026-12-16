@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Eric Montiel — Tatuajes · Propuesta visual 0.14</title>
+<title>Eric Montiel — Tatuajes · Propuesta visual 0.15</title>
 <meta name="description" content="Eric Montiel, tatuador en Bogotá. Proyectos de gran escala en blackwork e ilustrativo. Recorrido por el estudio y portafolio.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -92,7 +92,7 @@
     <p class="author">@ericxmontiel</p>
     <div class="hero__btns">
       <a class="btn btn--primary" href="#portafolio">Ver portafolio</a>
-      <a class="btn btn--ink" href="https://wa.me/message/PKCDBFROI527I1" target="_blank" rel="noopener">Consultar mi proyecto</a>
+      <a class="btn btn--ink" href="https://wa.me/573194879935" target="_blank" rel="noopener">Consultar mi proyecto</a>
     </div>
   </div>
   <a class="hero__enter" href="#recorrido">Entrar al estudio <span aria-hidden="true">↓</span></a>
@@ -153,7 +153,7 @@
         <div><dt>Enfoque</dt><dd>Proyectos de gran escala</dd></div>
         <div><dt>Experiencia</dt><dd>Más de 8 años</dd></div>
       </dl>
-      <div class="walk__ctas"><a class="btn btn--ink" href="https://wa.me/message/PKCDBFROI527I1" target="_blank" rel="noopener">Consultar mi proyecto</a><a class="walk__ig" href="https://www.instagram.com/ericxmontiel/" target="_blank" rel="noopener">@ericxmontiel</a></div>
+      <div class="walk__ctas"><a class="btn btn--ink" href="https://wa.me/573194879935" target="_blank" rel="noopener">Consultar mi proyecto</a><a class="walk__ig" href="https://www.instagram.com/ericxmontiel/" target="_blank" rel="noopener">@ericxmontiel</a></div>
     </div>
     <div class="walk__progress" aria-hidden="true">
       <span class="walk__count"><b>01</b> / 06</span>
@@ -206,7 +206,7 @@
         <img alt="" width="48" height="60">
         <div class="rw__cinfo"><b class="rw__cname"></b><span class="rw__cstyle"></span></div>
         <div class="rw__nav"><button type="button" class="rw__prev" aria-label="Pieza anterior">‹</button><button type="button" class="rw__next" aria-label="Pieza siguiente">›</button></div>
-        <a class="rw__cta" href="https://wa.me/message/PKCDBFROI527I1" target="_blank" rel="noopener">Consultar un proyecto así</a>
+        <a class="rw__cta" href="https://wa.me/573194879935" target="_blank" rel="noopener">Consultar un proyecto así</a>
       </div>
     </div>
   </div>
@@ -235,19 +235,36 @@
       <p>Cuéntamela. Te respondo para ver si encaja con lo que hago. <em class="pending">Tiempo de respuesta y canales por confirmar.</em></p>
       <ul class="contact__links">
         <li><a href="https://www.instagram.com/ericxmontiel/" target="_blank" rel="noopener">Instagram · @ericxmontiel</a></li>
-        <li><a href="https://wa.me/message/PKCDBFROI527I1" target="_blank" rel="noopener">WhatsApp · Agenda tu proyecto</a></li>
+        <li><a href="https://wa.me/573194879935" target="_blank" rel="noopener">WhatsApp · Agenda tu proyecto</a><span class="contact__num">+57 319 4879935 · Solo con cita</span></li>
         <li><span>Correo · <em class="pending">pendiente</em></span></li>
       </ul>
     </div>
-    <form class="form" onsubmit="event.preventDefault(); this.querySelector('.form__msg').hidden=false;">
-      <label>Tu nombre<input name="nombre" autocomplete="name" required></label>
-      <label>Tu idea<textarea name="idea" rows="4" placeholder="Qué quieres tatuarte y qué significa para ti" required></textarea></label>
-      <div class="form__row">
-        <label>Zona del cuerpo<input name="zona" placeholder="Antebrazo, espalda…"></label>
-        <label>Tamaño aproximado<input name="tamano" placeholder="En centímetros"></label>
+    <form class="form" id="consulta" novalidate>
+      <div class="form__head" aria-hidden="true"><span class="form__kicker">Consulta</span><span class="form__no">N.º 001</span></div>
+      <p class="form__title">Cuéntame tu proyecto</p>
+      <div class="form__field">
+        <label for="f-nombre"><b>01</b> Tu nombre <i aria-hidden="true">*</i></label>
+        <input id="f-nombre" name="nombre" autocomplete="name" required aria-describedby="e-nombre">
+        <p class="form__err" id="e-nombre" hidden>Escribe tu nombre para saber quién me escribe.</p>
       </div>
-      <button class="btn btn--primary" type="submit">Consultar mi proyecto</button>
-      <p class="form__msg note" hidden role="status">Prototipo: este formulario todavía no envía mensajes.</p>
+      <div class="form__field">
+        <label for="f-idea"><b>02</b> Tu idea <i aria-hidden="true">*</i></label>
+        <textarea id="f-idea" name="idea" rows="4" placeholder="Qué quieres tatuarte y qué significa para ti" required aria-describedby="e-idea"></textarea>
+        <p class="form__err" id="e-idea" hidden>Cuéntame tu idea, aunque sea en pocas palabras.</p>
+      </div>
+      <div class="form__row">
+        <div class="form__field">
+          <label for="f-zona"><b>03</b> Zona del cuerpo</label>
+          <input id="f-zona" name="zona" placeholder="Antebrazo, espalda…">
+        </div>
+        <div class="form__field">
+          <label for="f-tamano"><b>04</b> Tamaño aproximado</label>
+          <input id="f-tamano" name="tamano" placeholder="En centímetros" inputmode="decimal">
+        </div>
+      </div>
+      <button class="btn btn--primary form__send" type="submit">Consultar mi proyecto <span aria-hidden="true">→</span></button>
+      <p class="form__foot">Se abre WhatsApp con tu mensaje listo para enviar · <a href="https://wa.me/573194879935" target="_blank" rel="noopener">+57 319 4879935</a> · Solo con cita</p>
+      <p class="form__msg note" hidden role="status"></p>
     </form>
   </div>
 </section>
@@ -259,7 +276,7 @@
   <div class="footer__row">
     <span>© 2026 Eric Montiel · Tatuajes</span>
     <a href="#top">Volver arriba ↑</a>
-    <span>Propuesta 0.14 · Símbolo oficial pendiente</span>
+    <span>Propuesta 0.15 · Símbolo oficial pendiente</span>
   </div>
 </footer>
 
@@ -269,6 +286,7 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
 <script src="js/main.js"></script>
+<script src="js/contact.js"></script>
 <script>
 /* 0.12 · cabecera transparente: texto y logo oscuros sobre secciones claras, claros sobre secciones oscuras */
 (function(){

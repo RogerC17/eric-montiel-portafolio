@@ -947,3 +947,50 @@ html.menu-open,html.menu-open body{overflow:hidden}
   .o-timon{left:690px;top:700px;width:84px}
 }
 .hero.portrait .o-manga{left:1244px;width:132px}
+
+/* ===== 0.15 · formulario de contacto estilo stencil urbano (ticket de consulta) ===== */
+.form{position:relative;isolation:isolate;gap:18px;background:transparent;box-shadow:none;
+  padding:46px clamp(20px,3vw,38px) 30px;margin-top:14px;
+  filter:drop-shadow(9px 10px 0 #A78BFA) drop-shadow(9px 10px 0 #111)}
+.form::before{content:"";position:absolute;inset:0;z-index:-1;background-color:#111;
+  background-image:radial-gradient(rgba(240,237,229,.07) 1px,transparent 1.3px),url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+  background-size:11px 11px,180px 180px;
+  clip-path:polygon(0.6% 3.2%,3% 0.9%,7% 2.8%,11% 0.6%,16% 2.4%,21% 0.8%,26% 2.7%,31% 0.5%,36% 2.2%,42% 1.1%,47% 2.8%,52% 0.6%,58% 2.4%,63% 1%,69% 2.7%,74% 0.5%,80% 2.2%,85% 1.1%,90% 2.8%,95% 0.8%,98.6% 2.5%,99.6% 8%,98.4% 16%,99.7% 25%,98.6% 34%,99.8% 43%,98.5% 52%,99.7% 61%,98.6% 70%,99.8% 79%,98.5% 88%,99.5% 96%,96% 98.9%,90% 97.2%,85% 99.3%,79% 97.4%,73% 99.5%,68% 97.4%,62% 99.1%,56% 97.2%,50% 99.3%,44% 97.3%,38% 99.4%,32% 97.4%,26% 99.2%,20% 97.2%,14% 99.4%,8% 97.5%,3% 99.1%,0.5% 96%,1.5% 88%,0.3% 79%,1.4% 70%,0.2% 61%,1.5% 52%,0.3% 43%,1.4% 34%,0.3% 25%,1.6% 16%,0.4% 8%)}
+.form::after{content:"";position:absolute;left:50%;top:-13px;width:132px;height:28px;translate:-50% 0;rotate:-3deg;z-index:2;
+  background:linear-gradient(90deg,rgba(167,139,250,.55),rgba(206,196,236,.75) 50%,rgba(167,139,250,.55));
+  box-shadow:0 1px 2px rgba(0,0,0,.25);
+  clip-path:polygon(0 8%,3% 0,6% 10%,9% 2%,100% 4%,98% 14%,100% 26%,98% 38%,100% 50%,98% 62%,100% 74%,98% 86%,100% 96%,96% 92%,93% 100%,90% 90%,0 96%,2% 84%,0 72%,2% 60%,0 48%,2% 36%,0 24%,2% 12%)}
+.form__head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:10px;border-bottom:2px dashed rgba(240,237,229,.35);
+  font:600 11px/1 var(--b);letter-spacing:.24em;text-transform:uppercase;color:#A78BFA}
+.form__no{color:var(--paper);opacity:.75}
+.form__title{margin:0;font:900 clamp(30px,3.2vw,42px)/.95 var(--h);text-transform:uppercase;letter-spacing:.01em;color:var(--paper)}
+.form__field{display:grid;gap:7px;min-width:0}
+.form label{display:flex;align-items:center;gap:8px;font:800 17px/1 var(--h);text-transform:uppercase;letter-spacing:.1em;color:var(--paper)}
+.form label b{display:inline-grid;place-items:center;min-width:26px;height:20px;padding:0 4px;background:var(--violet);color:var(--ink);font:900 13px/1 var(--h);letter-spacing:.04em}
+.form label i{font-style:normal;color:var(--violet)}
+.form input,.form textarea{width:100%;min-width:0;box-sizing:border-box;font:400 16px/1.5 var(--b);color:var(--paper);background:#1a1a1a;
+  border:2px solid #4a4a4a;border-left:4px solid #858585;border-radius:0;padding:12px 14px;transition:border-color 150ms,box-shadow 150ms,background-color 150ms}
+.form textarea{resize:vertical;min-height:110px}
+.form input::placeholder,.form textarea::placeholder{color:#a3a3a3;opacity:1}
+.form input:hover,.form textarea:hover{border-color:#858585;border-left-color:var(--paper)}
+.form input:focus,.form textarea:focus,.form input:focus-visible,.form textarea:focus-visible{outline:none;background:#202020;border-color:var(--violet);border-left-color:var(--violet);box-shadow:4px 4px 0 0 var(--violet)}
+.form__field.is-invalid input,.form__field.is-invalid textarea{border-color:#A78BFA;border-left-color:#A78BFA;background:#211c2e}
+.form__err{margin:0;display:inline-block;justify-self:start;padding:4px 8px;background:var(--violet);color:var(--ink);font:700 12px/1.3 var(--b);letter-spacing:.02em}
+.form__err[hidden]{display:none}
+.form .btn.form__send{justify-self:stretch;margin-top:6px;justify-content:space-between;
+  font:900 20px/1 var(--h);letter-spacing:.1em;text-transform:uppercase;border:2.5px solid var(--paper);border-radius:0;padding:17px 20px;
+  background:var(--violet);color:var(--ink);box-shadow:6px 6px 0 0 var(--paper);
+  transition:transform 120ms var(--ease),box-shadow 120ms var(--ease),background-color 150ms,color 150ms}
+.form .btn.form__send span{font-size:24px;line-height:1}
+.form .btn.form__send:hover{transform:translate(-2px,-2px);background:var(--paper);color:var(--ink);box-shadow:9px 9px 0 0 var(--violet)}
+.form .btn.form__send:active{transform:translate(4px,4px);box-shadow:1px 1px 0 0 var(--paper)}
+.form .btn.form__send:focus-visible{outline:3px solid var(--violet);outline-offset:4px}
+.form__foot{margin:2px 0 0;font:600 11px/1.5 var(--b);letter-spacing:.08em;text-transform:uppercase;color:#bdbdbd}
+.form__foot a{color:var(--paper);text-decoration-color:var(--violet);text-decoration-thickness:2px;text-underline-offset:3px;white-space:nowrap}
+.form__msg{margin:0;color:var(--paper)}
+.form__msg[hidden]{display:none}
+.contact__links li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.contact__num{font:600 12px/1.4 var(--b);letter-spacing:.06em;color:#4a4a4a}
+@media (max-width:899px){ .form{padding:42px 20px 26px;filter:drop-shadow(6px 7px 0 #A78BFA) drop-shadow(6px 7px 0 #111)} .form::after{width:100px;height:24px;top:-11px} }
+@media (max-width:370px){ .form{padding:40px 16px 24px} .form .btn.form__send{font-size:18px;padding:15px 14px} }
+@media (prefers-reduced-motion:reduce){ .form .btn.form__send{transition:none} .form .btn.form__send:hover,.form .btn.form__send:active{transform:none} }
