@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Eric Montiel — Tatuajes · Propuesta visual 0.11</title>
+<title>Eric Montiel — Tatuajes · Propuesta visual 0.12</title>
 <meta name="description" content="Eric Montiel, tatuador en Bogotá. Proyectos de gran escala en blackwork e ilustrativo. Recorrido por el estudio y portafolio.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -36,7 +36,7 @@
 <script src="js/preloader.js"></script>
 <a class="skip" href="#portafolio">Saltar al portafolio</a>
 <header class="nav" id="top">
-  <a class="wordmark" href="#top" aria-label="Eric Montiel, inicio">ERIC<span>MONTIEL</span></a>
+  <a class="wordmark" href="#top" aria-label="Eric Montiel, inicio"><span class="lg lg--lockup lg--anim nav__logo" aria-hidden="true"></span></a>
   <nav aria-label="Principal">
     <ul class="nav__links">
       <li><a href="#recorrido">Proceso</a></li>
@@ -74,7 +74,7 @@
   </div>
 
   <div class="hero__plate cta-layer">
-    <p class="tag"><span class="tag__full">Soy Eric Montiel, tatuador en Bogotá. Hago proyectos de gran escala<br> en blackwork e ilustrativo, con más de 8 años de experiencia.</span><span class="tag__short">Eric Montiel · tatuador en Bogotá. Blackwork e ilustrativo a gran escala, +8 años.</span></p>
+    <p class="tag"><span class="tag__full"><span class="tag__lead">Soy Eric Montiel,</span> <span class="tag__rest">tatuador en Bogotá. Hago proyectos de gran escala<br> en blackwork e ilustrativo, con más de 8 años de experiencia.</span></span><span class="tag__short"><span class="tag__lead">Eric Montiel</span> <span class="tag__rest">· tatuador en Bogotá. Blackwork e ilustrativo a gran escala, +8 años.</span></span></p>
     <p class="author">@ericxmontiel</p>
     <div class="hero__btns">
       <a class="btn btn--primary" href="#portafolio">Ver portafolio</a>
@@ -82,7 +82,7 @@
     </div>
   </div>
   <a class="hero__enter" href="#recorrido">Entrar al estudio <span aria-hidden="true">↓</span></a>
-  <p class="hero__credit">Recreaciones de diseños de Eric – reemplazar por arte original</p>
+  <p class="hero__credit">Recreaciones de diseños de Eric – reemplazar por arte original · Foto de Eric: su foto real, ampliada y retocada con IA</p>
   <div class="ring" aria-hidden="true"></div>
 </section>
 
@@ -243,12 +243,12 @@
 </main>
 
 <footer class="footer dark">
-  <img class="footer__mark" src="assets/logo/simbolo-marfil.svg" alt="Eric Montiel, símbolo (reconstrucción pendiente de validar)" width="1461" height="764" loading="lazy" decoding="async">
+  <span class="footer__mark lg lg--simbolo lg--anim" role="img" aria-label="Eric Montiel, símbolo (reconstrucción pendiente de validar)"></span>
   <div class="footer__name" aria-hidden="true">ERIC MONTIEL</div>
   <div class="footer__row">
     <span>© 2026 Eric Montiel · Tatuajes</span>
     <a href="#top">Volver arriba ↑</a>
-    <span>Propuesta 0.11 · Símbolo oficial pendiente</span>
+    <span>Propuesta 0.12 · Símbolo oficial pendiente</span>
   </div>
 </footer>
 
@@ -258,5 +258,18 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
 <script src="js/main.js"></script>
+<script>
+/* 0.12 · cabecera transparente: texto y logo oscuros sobre secciones claras, claros sobre secciones oscuras */
+(function(){
+  var nav=document.querySelector(".nav"); if(!nav) return;
+  var dark=[].slice.call(document.querySelectorAll(".walk,.rw,.steps.dark,.footer"));
+  var q=false;
+  function tone(){ q=false; var y=Math.max(8,nav.getBoundingClientRect().bottom*0.5), on=false;
+    for(var i=0;i<dark.length;i++){ var r=dark[i].getBoundingClientRect(); if(r.top<=y&&r.bottom>y){on=true;break;} }
+    nav.classList.toggle("on-dark",on); }
+  function req(){ if(!q){ q=true; requestAnimationFrame(tone); } }
+  addEventListener("scroll",req,{passive:true}); addEventListener("resize",req); addEventListener("load",req); tone();
+})();
+</script>
 </body>
 </html>
