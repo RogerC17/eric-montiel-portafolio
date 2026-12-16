@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Eric Montiel — Tatuajes · Propuesta visual 0.12</title>
+<title>Eric Montiel — Tatuajes · Propuesta visual 0.13</title>
 <meta name="description" content="Eric Montiel, tatuador en Bogotá. Proyectos de gran escala en blackwork e ilustrativo. Recorrido por el estudio y portafolio.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -37,7 +37,8 @@
 <a class="skip" href="#portafolio">Saltar al portafolio</a>
 <header class="nav" id="top">
   <a class="wordmark" href="#top" aria-label="Eric Montiel, inicio"><span class="lg lg--lockup lg--anim nav__logo" aria-hidden="true"></span></a>
-  <nav aria-label="Principal">
+  <button class="nav__burger" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu"><span class="nav__burger-lines" aria-hidden="true"><i></i><i></i><i></i></span></button>
+  <nav aria-label="Principal" hidden>
     <ul class="nav__links">
       <li><a href="#recorrido">Proceso</a></li>
       <li><a href="#portafolio">Portafolio</a></li>
@@ -47,6 +48,19 @@
   </nav>
 </header>
 
+<div class="menu" id="menu" hidden>
+  <div class="menu__panel" role="dialog" aria-modal="true" aria-label="Menú principal">
+    <button class="menu__close" type="button" aria-label="Cerrar menú"><span aria-hidden="true">✕</span></button>
+    <p class="menu__kicker" aria-hidden="true">Menú</p>
+    <ul class="menu__links">
+      <li><a href="#recorrido"><span>01</span>Proceso</a></li>
+      <li><a href="#portafolio"><span>02</span>Portafolio</a></li>
+      <li><a href="#sobre-mi"><span>03</span>Sobre mí</a></li>
+      <li><a href="#contacto"><span>04</span>Contacto</a></li>
+    </ul>
+    <p class="menu__foot">@ericxmontiel · Bogotá</p>
+  </div>
+</div>
 <main>
 <!-- HERO: tinta que revela -->
 <section class="hero pre" id="hero" aria-labelledby="hero-title">
@@ -248,7 +262,7 @@
   <div class="footer__row">
     <span>© 2026 Eric Montiel · Tatuajes</span>
     <a href="#top">Volver arriba ↑</a>
-    <span>Propuesta 0.12 · Símbolo oficial pendiente</span>
+    <span>Propuesta 0.13 · Símbolo oficial pendiente</span>
   </div>
 </footer>
 
@@ -269,6 +283,34 @@
     nav.classList.toggle("on-dark",on); }
   function req(){ if(!q){ q=true; requestAnimationFrame(tone); } }
   addEventListener("scroll",req,{passive:true}); addEventListener("resize",req); addEventListener("load",req); tone();
+})();
+</script>
+<script>
+/* 0.13 · menú hamburguesa siempre visible (escritorio y celular) */
+(function(){
+  var btn=document.querySelector(".nav__burger"), menu=document.getElementById("menu"); if(!btn||!menu) return;
+  var panel=menu.querySelector(".menu__panel"), closeBtn=menu.querySelector(".menu__close"), open=false, last=null, t=0;
+  function focusables(){ return [closeBtn].concat([].slice.call(panel.querySelectorAll("a"))); }
+  function setOpen(v){
+    if(v===open) return; open=v;
+    btn.setAttribute("aria-expanded", v?"true":"false");
+    btn.setAttribute("aria-label", v?"Cerrar menú":"Abrir menú");
+    clearTimeout(t);
+    if(v){ last=document.activeElement; menu.hidden=false; void menu.offsetWidth; menu.classList.add("is-open"); document.documentElement.classList.add("menu-open"); closeBtn.focus({preventScroll:true}); }
+    else { menu.classList.remove("is-open"); document.documentElement.classList.remove("menu-open"); t=setTimeout(function(){ if(!open) menu.hidden=true; }, 420);
+      if(last && last.focus && document.contains(last) && last!==document.body) last.focus({preventScroll:true}); else btn.focus({preventScroll:true}); }
+  }
+  btn.addEventListener("click", function(){ setOpen(!open); });
+  closeBtn.addEventListener("click", function(){ setOpen(false); });
+  menu.addEventListener("click", function(e){ var a=e.target.closest("a"); if(a){ setOpen(false); return; } if(!panel.contains(e.target)) setOpen(false); });
+  document.addEventListener("keydown", function(e){
+    if(!open) return;
+    if(e.key==="Escape"){ e.preventDefault(); setOpen(false); return; }
+    if(e.key==="Tab"){ var f=focusables(), i=f.indexOf(document.activeElement);
+      if(e.shiftKey && i<=0){ e.preventDefault(); f[f.length-1].focus(); }
+      else if(!e.shiftKey && i===f.length-1){ e.preventDefault(); f[0].focus(); }
+      else if(i<0){ e.preventDefault(); f[0].focus(); } }
+  });
 })();
 </script>
 </body>

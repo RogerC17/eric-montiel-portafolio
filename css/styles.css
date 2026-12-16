@@ -902,3 +902,48 @@ button.rw__spine:focus-visible{outline:2px solid #cdb8ff;outline-offset:3px}
 .hero__plate::before{top:-4px}
 .hero.portrait .hero__plate::before{top:-4px}
 .hero.portrait .cta-layer{bottom:44px}
+
+/* ===== 0.13 · menú hamburguesa siempre visible ===== */
+.nav__links{display:none!important}
+.nav{z-index:60}
+.nav__burger{all:unset;box-sizing:border-box;position:relative;display:grid;place-items:center;width:52px;height:52px;margin:-6px -8px -6px 0;cursor:pointer;color:inherit;border-radius:4px}
+.nav__burger:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+.nav__burger-lines{position:relative;display:block;width:34px;height:22px}
+.nav__burger-lines i{position:absolute;left:0;right:0;height:4px;background:currentColor;border-radius:1px;transition:transform 260ms var(--ease),opacity 160ms}
+.nav__burger-lines i:nth-child(1){top:0}
+.nav__burger-lines i:nth-child(2){top:9px;right:8px}
+.nav__burger-lines i:nth-child(3){top:18px}
+.nav__burger[aria-expanded="true"] .nav__burger-lines i:nth-child(1){transform:translateY(9px) rotate(45deg)}
+.nav__burger[aria-expanded="true"] .nav__burger-lines i:nth-child(2){opacity:0}
+.nav__burger[aria-expanded="true"] .nav__burger-lines i:nth-child(3){transform:translateY(-9px) rotate(-45deg)}
+html.menu-open,html.menu-open body{overflow:hidden}
+.menu{position:fixed;inset:0;z-index:120;background:rgba(17,17,17,.55);opacity:0;transition:opacity 320ms var(--ease)}
+.menu[hidden]{display:none}
+.menu.is-open{opacity:1}
+.menu__panel{position:absolute;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--ink);color:var(--paper);padding:clamp(96px,14vh,140px) clamp(28px,5vw,64px) 40px;
+  transform:translateX(100%);transition:transform 380ms var(--ease);display:flex;flex-direction:column;overflow:auto;
+  clip-path:polygon(0 0,100% 0,100% 100%,0 100%,1.2% 92%,0 84%,1% 70%,0 55%,1.4% 41%,0 27%,1% 12%);
+  background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.menu.is-open .menu__panel{transform:none}
+.menu__close{all:unset;box-sizing:border-box;position:absolute;top:22px;right:calc(var(--pad) - 8px);display:grid;place-items:center;width:52px;height:52px;font:400 30px/1 var(--b);color:var(--paper);cursor:pointer;border:2px solid rgba(240,237,229,.5)}
+.menu__close:hover{border-color:var(--violet);color:var(--violet)}
+.menu__close:focus-visible,.menu__links a:focus-visible{outline:3px solid var(--violet);outline-offset:4px}
+.menu__kicker{font:600 12px/1 var(--b);letter-spacing:.3em;text-transform:uppercase;color:var(--violet);margin-bottom:22px}
+.menu__links{list-style:none;display:flex;flex-direction:column;gap:6px}
+.menu__links a{display:flex;align-items:baseline;gap:18px;padding:10px 0;white-space:nowrap;text-decoration:none;color:var(--paper);font:400 clamp(52px,8vw,88px)/.95 var(--h);letter-spacing:.01em;text-transform:uppercase;transition:color 160ms,transform 200ms var(--ease)}
+.menu__links a span{font:600 13px/1 var(--b);letter-spacing:.2em;color:var(--violet);transform:translateY(-.9em)}
+.menu__links a:hover{color:var(--violet);transform:translateX(8px)}
+.menu__foot{margin-top:auto;padding-top:32px;font:600 12px/1 var(--b);letter-spacing:.22em;text-transform:uppercase;color:var(--cement)}
+@media (prefers-reduced-motion:reduce){.menu,.menu__panel,.nav__burger-lines i,.menu__links a{transition:none}}
+
+/* ===== 0.13 · hero: diseños reubicados ===== */
+.o-aries{left:1366px;top:112px;width:104px}
+.o-ornamental{left:-38px;top:690px;width:92px}
+.o-timon{left:648px;top:640px;width:104px}
+@media (min-aspect-ratio:1/1) and (max-width:1199px){
+  .o-ornamental{left:12px;top:826px;width:86px}
+  .o-aries{left:1318px;top:116px;width:86px}
+  .o-manga{left:1150px}
+  .o-timon{left:690px;top:700px;width:84px}
+}
+.hero.portrait .o-manga{left:1244px;width:132px}

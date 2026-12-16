@@ -44,6 +44,7 @@
     var s, ox, oy, n;
     if (!L.portrait){
       s = Math.max(vw / FW * 0.88, vh / FH);
+      s = Math.min(s, vw / FW);   // 0.13: en pantallas casi cuadradas (p. ej. 1024×768) el marco no se sale por los lados
       ox = (vw - FW * s) / 2;
       oy = Math.min(0, vh - FH * s) * 0.3;
       n = Math.min(1, Math.max(0.7, s));
