@@ -9,7 +9,11 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{background:var(--ink);color:var(--paper);font:400 16px/1.5 var(--b);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+.lenis.lenis-smooth [data-lenis-prevent]{overscroll-behavior:contain}
+.lenis.lenis-stopped{overflow:clip}
+body{background:var(--ink);color:var(--paper);font:400 16px/1.5 var(--b);-webkit-font-smoothing:antialiased;overflow-x:clip}
 img,svg{display:block}
 a{color:inherit}
 ul,ol{list-style:none}
@@ -537,15 +541,15 @@ html:not(.js) .intro{display:none}
    PROPUESTA 0.5 — RECORRIDO POR EL ESTUDIO GUIADO POR SCROLL
    ========================================================= */
 .walk{position:relative;height:820vh;background:#0b0a0c;color:var(--paper)}
-.walk__pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.walk__pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .walk__canvas,.walk__poster,.walk__end{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.walk__poster{z-index:0;transition:opacity .4s}
-.walk__canvas{z-index:1}
+.walk__poster{z-index:0;transition:opacity .4s;background:#0b0a0c}
+.walk__canvas{z-index:1;opacity:0;pointer-events:none}
 .walk__end{z-index:2;opacity:0;transition:opacity .7s;object-position:62% 50%}
 .walk.at-end .walk__end{opacity:1;animation:walkBreath 9s ease-in-out infinite alternate}
 @keyframes walkBreath{from{transform:scale(1)}to{transform:scale(1.045) translate(-.6%,-.4%)}}
 .walk__scrim{position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(90deg,rgba(11,10,12,.74),rgba(11,10,12,.14) 44%,rgba(11,10,12,.14) 56%,rgba(11,10,12,.74))}
-.walk__beat,.walk__about{position:absolute;z-index:5;top:50%;width:min(34vw,480px);opacity:0;visibility:hidden;--base:-50%;--ty:0px;translate:0 calc(var(--base) + var(--ty));text-shadow:0 2px 18px rgba(0,0,0,.55)}
+.walk__beat,.walk__about{position:absolute;z-index:5;top:50%;width:min(34vw,480px);opacity:0;visibility:hidden;translate:0 -50%;text-shadow:0 2px 18px rgba(0,0,0,.55);will-change:opacity,translate}
 .walk__beat--l,.walk__about{left:6vw}
 .walk__beat--r{right:6vw}
 .walk__eb{display:flex;align-items:center;gap:12px;margin:0 0 14px;font:600 12px/1 var(--b);letter-spacing:.22em;text-transform:uppercase;opacity:.85}
@@ -558,7 +562,7 @@ html:not(.js) .intro{display:none}
 .walk__facts dd{margin:5px 0 0;font:600 16px/1.3 var(--b)}
 .walk__ctas{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
 .walk__ig{color:var(--paper);font:600 13px/1 var(--b);letter-spacing:.14em;text-transform:uppercase}
-.walk__print{position:absolute;z-index:4;margin:0;width:clamp(150px,15vw,250px);opacity:0;visibility:hidden;--ty:0px;translate:0 var(--ty)}
+.walk__print{position:absolute;z-index:4;margin:0;width:clamp(150px,15vw,250px);opacity:0;visibility:hidden;translate:0 0;will-change:opacity,translate}
 .walk__frame{display:block;position:relative;background:#f4f0e6;padding:10px 10px 36px;rotate:var(--rot,0deg);box-shadow:0 0 0 1px #111,0 30px 50px -18px rgba(0,0,0,.85)}
 .walk__frame img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
 .walk__print figcaption{position:absolute;left:0;right:0;bottom:12px;text-align:center;font:600 9px/1 var(--b);letter-spacing:.16em;text-transform:uppercase;color:#333;rotate:var(--rot,0deg)}
@@ -584,7 +588,7 @@ html:not(.js) .intro{display:none}
 @media (max-width:760px),(max-aspect-ratio:4/5){
   .walk{height:700vh}
   .walk__scrim{background:linear-gradient(180deg,rgba(11,10,12,.35) 0,rgba(11,10,12,.05) 30%,rgba(11,10,12,.45) 52%,rgba(11,10,12,.86) 100%)}
-  .walk__beat,.walk__about,.walk__beat--r{left:20px;right:20px;width:auto;top:auto;bottom:max(46px,7svh);--base:0px}
+  .walk__beat,.walk__about,.walk__beat--r{left:20px;right:20px;width:auto;top:auto;bottom:max(46px,7svh);translate:0 0}
   .walk__title{font-size:min(12vw,64px)}
   .walk__body{font-size:15px;margin-top:12px}
   .walk__facts{gap:10px 16px;margin:14px 0 16px}
@@ -624,6 +628,21 @@ html:not(.js) .intro{display:none}
 .walk__prop{filter:drop-shadow(0 10px 8px rgba(0,0,0,.55))}
 .walk__canvas{contain:strict}
 .walk__print,.walk__prop{will-change:opacity,translate}
+
+/* 0.17 — iOS/táctil: sin mix-blend-mode:difference en el header (fuerza recomponer el fondo cada frame) */
+@media (hover:none),(pointer:coarse){
+  .nav:not(.is-solid){mix-blend-mode:normal;color:var(--ink);text-shadow:0 0 10px rgba(240,237,229,.75),0 1px 2px rgba(240,237,229,.6)}
+  .nav:not(.is-solid).on-dark,.nav.is-walk:not(.is-solid){color:var(--paper);text-shadow:0 1px 10px rgba(0,0,0,.7),0 0 2px rgba(0,0,0,.55)}
+  .hero__credit,.hero__scroll,.ring{mix-blend-mode:normal}
+  /* sombras de filtro pesadas en capas que se mueven → jitter vertical en Safari */
+  .obj__img,.scene .obj:not(.o-eric) .obj__img,.o-eric .obj__img{filter:none}
+  .st__prop img{filter:none}
+  .walk__prop{filter:none}
+  .hero__plate{filter:drop-shadow(5px 6px 0 #111)}
+}
+
+/* animaciones infinitas pausadas fuera de pantalla (clase puesta por IntersectionObserver) */
+.is-offscreen,.is-offscreen *{animation-play-state:paused!important}
 
 /* ===== 0.8 · hero móvil: titular arriba, Eric + 3 diseños al centro, placa compacta abajo ===== */
 .tag__short{display:none}
@@ -848,8 +867,11 @@ button.rw__spine:focus-visible{outline:2px solid #cdb8ff;outline-offset:3px}
 .hero.portrait .o-manga{left:1262px;top:376px;width:150px}
 .hero.portrait .o-aries{left:1252px;top:640px;width:116px}
 .hero.portrait .o-maneki,.hero.portrait .o-timon,.hero.portrait .o-ornamental{display:none}
-/* 0.12b · la mancha de tinta del hero pasa por detrás del logo: mezcla por diferencia (como en 0.11) mientras el hero está debajo */
-.nav:not(.is-solid){mix-blend-mode:difference;color:#F3FFFF;text-shadow:none}
+/* 0.12b · la mancha de tinta del hero pasa por detrás del logo: mezcla por diferencia (como en 0.11) mientras el hero está debajo.
+   Solo puntero fino: en táctil/iOS difference fuerza recomponer todo el fondo y provoca jitter al scrollear. */
+@media (hover:hover) and (pointer:fine){
+  .nav:not(.is-solid){mix-blend-mode:difference;color:#F3FFFF;text-shadow:none}
+}
 
 /* ===== 0.12 · tarjeta de presentación del hero: papel rasgado, sombra dura, jerarquía stencil ===== */
 .hero__plate{background:transparent;border:0;box-shadow:none;isolation:isolate;

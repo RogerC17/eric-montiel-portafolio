@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Eric Montiel — Tatuajes · Propuesta visual 0.16.2</title>
+<title>Eric Montiel — Tatuajes · Propuesta visual 0.17</title>
 <meta name="description" content="Eric Montiel, tatuador en Bogotá. Proyectos de gran escala en blackwork e ilustrativo. Recorrido por el estudio y portafolio.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -103,7 +103,7 @@
 <section class="walk walk--static" id="recorrido" aria-label="Recorrido por el estudio">
   <div class="walk__pin">
     <canvas class="walk__canvas" aria-hidden="true"></canvas>
-    <picture><source media="(max-width: 760px), (max-aspect-ratio: 4/5)" srcset="assets/recorrido/poster-m.webp"><img class="walk__poster" src="assets/recorrido/poster.webp" alt="" decoding="async"></picture>
+    <picture><source media="(max-width: 760px), (max-aspect-ratio: 4/5)" srcset="assets/recorrido/poster-m.webp"><img class="walk__poster" src="assets/recorrido/poster.webp" alt="" decoding="async" fetchpriority="high" width="1920" height="1080"></picture>
     <img class="walk__end" data-hd-d="assets/recorrido/eric-estacion-hd.webp" data-hd-m="assets/recorrido/eric-estacion-m.webp" alt="Eric Montiel tatuando a un cliente en su estación, con aro de luz" decoding="async">
     <div class="walk__scrim" aria-hidden="true"></div>
     <div class="walk__beat walk__beat--l" data-in="0" data-out="0.13" data-frame="8">
@@ -286,6 +286,8 @@
 <script src="js/pared.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+<script src="js/smooth.js"></script>
 <script src="js/main.js"></script>
 <script src="js/contact.js"></script>
 <script src="js/top.js"></script>

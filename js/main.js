@@ -72,5 +72,19 @@
     window.__emOpen = function(i){ open(document.querySelectorAll(".pc .card__btn")[i || 0]); };
   }
 
-  scrollFx(); cards();
+  /* 4. Pausar animaciones infinitas fuera de pantalla (menos trabajo en el compositor al scrollear) */
+  function pauseOffscreen(){
+    if (!("IntersectionObserver" in window)) return;
+    var sels = [".ticker__track", ".lg--anim", ".st__rings", ".walk__end"];
+    var nodes = [];
+    sels.forEach(function(s){ Array.prototype.push.apply(nodes, document.querySelectorAll(s)); });
+    if (!nodes.length) return;
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){ e.target.classList.toggle("is-offscreen", !e.isIntersecting); });
+    }, { rootMargin: "12% 0px", threshold: 0 });
+    nodes.forEach(function(n){ io.observe(n); });
+  }
+
+  scrollFx(); cards(); pauseOffscreen();
 })();
+
